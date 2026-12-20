@@ -99,7 +99,7 @@ function loadAuthorizedVideo(rawUrl) {
 }
 async function loadEpisodeLibrary() {
   const list = document.querySelector('#episode-list');
-  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\\/$/, '');
+  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\/$/, '');
   if (!list) return;
   if (!base) {
     list.innerHTML = '<p class="streaming-empty">La bibliothèque sera activée dès que le serveur vidéo Anime Révolution sera déployé.</p>';
