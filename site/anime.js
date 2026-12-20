@@ -97,6 +97,40 @@ function loadAuthorizedVideo(rawUrl) {
   }
   try { localStorage.setItem('anime-revolution-player-' + id, parsed.href); } catch {}
 }
+async function loadEpisodeLibrary() {
+  const list = document.querySelector('#episode-list');
+  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\\/$/, '');
+  if (!list) return;
+  if (!base) {
+    list.innerHTML = '<p class="streaming-empty">La bibliothèque sera activée dès que le serveur vidéo Anime Révolution sera déployé.</p>';
+    return;
+  }
+  try {
+    const response = await fetch(base + '/api/anime/' + id + '/episodes', {headers:{'Accept':'application/json'}});
+    if (!response.ok) throw new Error('API indisponible');
+    const payload = await response.json();
+    const episodes = Array.isArray(payload.items) ? payload.items : [];
+    if (!episodes.length) {
+      list.innerHTML = '<p class="streaming-empty">Aucun épisode ajouté pour le moment.</p>';
+      return;
+    }
+    list.innerHTML = '';
+    episodes.forEach(episode => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'episode-item';
+      button.textContent = 'S' + episode.season + ' · Épisode ' + episode.episode_number + ' — ' + episode.title;
+      button.addEventListener('click', () => {
+        loadAuthorizedVideo(episode.video_url);
+        document.querySelector('#player-status').textContent = 'Épisode sélectionné : ' + episode.title;
+        document.querySelector('#anime-player').scrollIntoView({behavior:'smooth', block:'center'});
+      });
+      list.appendChild(button);
+    });
+  } catch {
+    list.innerHTML = '<p class="streaming-empty">Le serveur de la bibliothèque est momentanément indisponible.</p>';
+  }
+}
 function render(anime) {
   if(anime.isAdult){root.innerHTML='<div class="empty-state">Cette fiche n’est pas disponible dans le catalogue public.</div>';return;}
   const title = anime.title.english || anime.title.romaji || "Anime sans titre";
@@ -129,6 +163,7 @@ function render(anime) {
     <section class="player-section" aria-label="Lecteur vidéo">
       <div class="player-heading"><div><p class="eyebrow">LECTEUR INTÉGRÉ</p><h2>Regarder <span>l’épisode</span></h2><p class="watch-note">Ajoute une adresse directe MP4 ou HLS provenant d’une source que tu es autorisé à utiliser.</p></div></div>
       <video id="anime-player" class="anime-player" controls playsinline preload="metadata"></video>
+      <div class="episode-library"><h3>Épisodes disponibles</h3><div id="episode-list" class="episode-list"><p class="streaming-empty">Chargement de la bibliothèque…</p></div></div>
       <form id="player-source-form" class="player-source-form">
         <label for="player-source">Lien vidéo autorisé (MP4 / M3U8 / YouTube)</label>
         <div class="player-source-row"><input id="player-source" type="url" inputmode="url" placeholder="Lien MP4, M3U8 ou vidéo YouTube autorisée" autocomplete="off" required><button type="submit" class="primary-button">Lire ▶</button></div>
@@ -162,6 +197,7 @@ function render(anime) {
   const playerForm = document.querySelector('#player-source-form');
   const playerInput = document.querySelector('#player-source');
   playerForm.addEventListener('submit', event => { event.preventDefault(); loadAuthorizedVideo(playerInput.value); });
+  loadEpisodeLibrary();
   try { const savedSource = localStorage.getItem('anime-revolution-player-' + id); if (savedSource) { playerInput.value = savedSource; loadAuthorizedVideo(savedSource); } } catch {}
 }
 async function load() {
