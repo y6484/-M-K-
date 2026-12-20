@@ -1,17 +1,21 @@
 # Anime Révolution — site
 
-Site vitrine/catalogue en français, avec une interface sombre, violette et rose adaptée aux mobiles.
+Site catalogue en français, avec une interface sombre, violette et rose adaptée aux mobiles.
 
-## Pages
-- `index.html` : accueil, recherche, filtres et catalogue des tendances.
-- `anime.html?id=ID` : fiche détaillée d'un anime (résumé, genres, studio, épisodes et note).
+## Pages et fonctionnalités
+- `index.html` : accueil, recherche par titre, filtres par format, catalogue des tendances et chargement progressif.
+- `anime.html?id=ID` : fiche détaillée (résumé, genres, studio, épisodes, durée, note et popularité).
+- `favoris.html` : liste personnelle enregistrée dans le navigateur de l'appareil.
 - Navigation mobile fixe en bas de l'écran.
 
 ## Données
-Le catalogue et les fiches utilisent l'API GraphQL publique d'AniList (`https://graphql.anilist.co`). Une connexion Internet est nécessaire pour charger les données.
+Le catalogue et les fiches utilisent l'API GraphQL publique d'AniList (`https://graphql.anilist.co`). Une connexion Internet est nécessaire. Les requêtes excluent les entrées réservées aux adultes.
 
-## Lancer localement
-Ouvre `index.html` avec un petit serveur web local. Pour publier le site, configure l'hébergement statique avec `site/` comme répertoire racine.
+## Lancer et publier
+Ouvre `index.html` avec un serveur web local. Pour publier sur un hébergement statique, configure `site/` comme répertoire racine.
 
 ## Lecture vidéo
-Le site est actuellement un catalogue de découverte, pas un lecteur vidéo. Toute lecture future devra passer par des plateformes et sources autorisées.
+Le site est actuellement un catalogue de découverte, pas un lecteur vidéo. Aucune source de streaming non autorisée n'est intégrée. Toute lecture future devra passer par des diffuseurs qui disposent des droits nécessaires.
+
+## Conservation des favoris
+Les favoris sont enregistrés avec le stockage local du navigateur. Ils ne sont pas synchronisés entre plusieurs appareils et ne nécessitent pas de compte.
