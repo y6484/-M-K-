@@ -22,6 +22,7 @@ query ($id: Int) {
     isAdult
     studios(isMain: true) { nodes { name siteUrl } }
     siteUrl
+    externalLinks { site url type isDisabled }
   }
 }`;
 function safe(value) {
@@ -53,6 +54,12 @@ function render(anime) {
     ? safe(anime.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim())
     : "Aucun résumé n'est disponible pour le moment.";
   const isSaved=getSaved().includes(id);
+  const streamingLinks = (anime.externalLinks || [])
+    .filter(link => link.type === "STREAMING" && !link.isDisabled && /^https:\/\//i.test(link.url || ""))
+    .filter((link, index, list) => list.findIndex(item => item.url === link.url) === index);
+  const streamingSection = streamingLinks.length
+    ? streamingLinks.map(link => `<a class="streaming-provider" href="${safe(link.url)}" target="_blank" rel="noopener noreferrer"><span>${safe(link.site || "Plateforme officielle")}</span><span>Ouvrir ↗</span></a>`).join("")
+    : '<p class="streaming-empty">Aucune plateforme de visionnage officielle n’est référencée pour cet anime dans notre catalogue.</p>';
   document.title = `${title} — Anime Révolution`;
   root.innerHTML = `
     <section class="detail-hero" style="--detail-banner:url('${safe(anime.bannerImage || cover)}')">
@@ -65,6 +72,10 @@ function render(anime) {
         <button class="primary-button favorite-detail ${isSaved?"is-saved":""}" id="favorite-toggle" type="button" aria-pressed="${isSaved}">${isSaved?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button>
         <a class="text-button detail-external" href="${safe(anime.siteUrl)}" target="_blank" rel="noopener noreferrer">Voir la fiche sur AniList ↗</a>
       </div>
+    </section>
+    <section class="watch-section">
+      <div><p class="eyebrow">VISIONNAGE</p><h2>Où regarder <span>cet anime</span> ?</h2><p class="watch-note">Liens vers les services de streaming référencés. La disponibilité dépend de ton pays et de ton abonnement.</p></div>
+      <div class="streaming-providers">${streamingSection}</div>
     </section>
     <section class="detail-content">
       <div class="detail-description">
@@ -83,7 +94,7 @@ function render(anime) {
         </dl>
       </aside>
     </section>
-    <p class="detail-source">Données de catalogue fournies par <a href="https://anilist.co/anime/${anime.id}" target="_blank" rel="noopener noreferrer">AniList</a>. Cette fiche ne diffuse aucune vidéo.</p>
+    <p class="detail-source">Données de catalogue et liens de plateformes référencés par <a href="https://anilist.co/anime/${anime.id}" target="_blank" rel="noopener noreferrer">AniList</a>. La lecture est effectuée sur le service officiel choisi.</p>
   `;
   document.querySelector("#favorite-toggle").addEventListener("click",toggleSaved);
 }
