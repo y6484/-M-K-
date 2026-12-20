@@ -1,1 +1,1 @@
-// URL publique du backend vidéo Anime Révolution.\nwindow.ANIME_REVOLUTION_API_BASE = "https://anime-revolution-api-youssoufatoure111-5457s-projects.vercel.app";\n
+// URL publique du backend vidéo Anime Révolution.\nwindow.ANIME_REVOLUTION_API_BASE = "https://anime-revolution-api.vercel.app";\n
