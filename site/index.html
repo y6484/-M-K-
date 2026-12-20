@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="Anime Révolution — découvre les univers anime, les nouveautés et les classiques.">
+  <title>Anime Révolution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Anime Révolution accueil"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a>
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <a class="active" href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#decouvrir">Découvrir</a>
+    </nav>
+    <form class="search top-search" id="search-form"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Rechercher un anime..." aria-label="Rechercher un anime"><button aria-label="Lancer la recherche">↵</button></form>
+  </header>
+  <main>
+    <section class="hero" id="accueil">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> TON UNIVERS ANIME COMMENCE ICI</p>
+        <h1>Entre dans<br>la <span>révolution.</span></h1>
+        <p class="hero-text">Explore les grandes aventures, découvre les nouveautés et retrouve les univers qui te passionnent.</p>
+        <div class="hero-actions"><a class="primary-button" href="#catalogue">Explorer le catalogue <span>↗</span></a><a class="text-button" href="#decouvrir">Découvrir les tendances</a></div>
+        <div class="hero-foot"><span>ANIME • CULTURE • PASSION</span><span class="hero-line"></span><span>ÉDITION FRANÇAISE</span></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration graphique Anime Révolution">
+        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
+        <div class="art-core"><span>アニメ</span><strong>REVOLUTION</strong><small>DISCOVER YOUR NEXT WORLD</small></div>
+        <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><span class="art-label">EST. 2026</span>
+      </div>
+    </section>
+    <section class="section" id="catalogue">
+      <div class="section-heading"><div><p class="eyebrow">À EXPLORER</p><h2>Le catalogue <span>anime</span></h2></div><p class="section-note" id="result-note">Une sélection à découvrir</p></div>
+      <div class="filters" role="group" aria-label="Filtres du catalogue">
+        <button class="filter active" data-filter="ALL">Tout</button><button class="filter" data-filter="TV">Séries</button><button class="filter" data-filter="MOVIE">Films</button><button class="filter" data-filter="OVA">OVA & spéciaux</button>
+      </div>
+      <div class="anime-grid" id="anime-grid"><div class="loading-state">Chargement du catalogue<span>•••</span></div></div>
+    </section>
+    <section class="discovery" id="decouvrir">
+      <div><p class="eyebrow">À TOI DE JOUER</p><h2>Ta prochaine aventure<br><span>t'attend.</span></h2><p>Recherche un titre, explore les genres et construis ta liste de découvertes.</p></div>
+      <a class="primary-button" href="#search-form">Trouver un anime <span>↗</span></a>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a><p>Les fiches affichent des informations et visuels de catalogue. Les contenus vidéo doivent provenir de diffuseurs autorisés.</p><span>© 2026 ANIME RÉVOLUTION</span></footer>
+</body>
+</html>
