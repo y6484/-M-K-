@@ -14,7 +14,6 @@ query ($search: String, $format: MediaFormat) {
       title { romaji english }
       coverImage { large }
       format
-      episodes
       averageScore
       seasonYear
       siteUrl
@@ -43,7 +42,7 @@ function render(items) {
     const score = item.averageScore ? (item.averageScore / 10).toFixed(1) : "—";
     const year = item.seasonYear || "Année inconnue";
     return `<article class="anime-card">
-      <a href="${escapeText(item.siteUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Voir la fiche de ${escapeText(title)}">
+      <a href="./anime.html?id=${encodeURIComponent(item.id)}" aria-label="Voir la fiche de ${escapeText(title)}">
         <div class="poster-wrap"><img src="${escapeText(image)}" alt="Visuel de ${escapeText(title)}" loading="lazy"><span class="type-tag">${formatLabel(item.format)}</span></div>
         <div class="card-info"><h3>${escapeText(title)}</h3><div class="card-meta"><span>${year}</span><span class="score">★ ${score}</span></div></div>
       </a>
