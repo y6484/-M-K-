@@ -1,0 +1,99 @@
+const API = "https://graphql.anilist.co";
+const root = document.querySelector("#anime-detail");
+const id = Number(new URLSearchParams(location.search).get("id"));
+
+const query = `
+query ($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id
+    title { romaji english native }
+    description(asHtml: false)
+    coverImage { extraLarge large }
+    bannerImage
+    format
+    status
+    episodes
+    duration
+    season
+    seasonYear
+    averageScore
+    popularity
+    genres
+    studios(isMain: true) { nodes { name siteUrl } }
+    siteUrl
+  }
+}`;
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+function formatName(value) {
+  return ({TV:"Série TV", TV_SHORT:"Série courte", MOVIE:"Film", OVA:"OVA", ONA:"ONA", SPECIAL:"Spécial", MUSIC:"Musique"})[value] || value || "Anime";
+}
+function statusName(value) {
+  return ({FINISHED:"Terminé", RELEASING:"En cours", NOT_YET_RELEASED:"À venir", CANCELLED:"Annulé", HIATUS:"En pause"})[value] || "Non précisé";
+}
+function render(anime) {
+  const title = anime.title.english || anime.title.romaji || "Anime sans titre";
+  const cover = anime.coverImage.extraLarge || anime.coverImage.large || "";
+  const studios = anime.studios.nodes.map(studio => studio.name).join(", ");
+  const genres = anime.genres.map(genre => `<span class="detail-chip">${safe(genre)}</span>`).join("");
+  const description = anime.description
+    ? safe(anime.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim())
+    : "Aucun résumé n'est disponible pour le moment.";
+  document.title = `${title} — Anime Révolution`;
+  root.innerHTML = `
+    <section class="detail-hero" style="--detail-banner:url('${safe(anime.bannerImage || cover)}')">
+      <div class="detail-poster"><img src="${safe(cover)}" alt="Affiche de ${safe(title)}"></div>
+      <div class="detail-heading">
+        <p class="eyebrow">FICHE ANIME • ANIME RÉVOLUTION</p>
+        <h1>${safe(title)}</h1>
+        ${anime.title.native ? `<p class="native-title">${safe(anime.title.native)}</p>` : ""}
+        <div class="detail-tags"><span>${safe(formatName(anime.format))}</span><span>${safe(statusName(anime.status))}</span>${anime.seasonYear ? `<span>${anime.seasonYear}</span>` : ""}</div>
+        <a class="primary-button" href="${safe(anime.siteUrl)}" target="_blank" rel="noopener noreferrer">Voir la fiche complète <span>↗</span></a>
+      </div>
+    </section>
+    <section class="detail-content">
+      <div class="detail-description">
+        <p class="eyebrow">L'HISTOIRE</p><h2>À propos de <span>l'anime</span></h2>
+        <p class="synopsis">${description}</p>
+        <div class="genre-list">${genres}</div>
+      </div>
+      <aside class="detail-facts">
+        <p class="eyebrow">INFORMATIONS</p><h2>En <span>bref</span></h2>
+        <dl>
+          <div><dt>Épisodes</dt><dd>${anime.episodes ?? "—"}</dd></div>
+          <div><dt>Durée</dt><dd>${anime.duration ? `${anime.duration} min` : "—"}</dd></div>
+          <div><dt>Note moyenne</dt><dd>${anime.averageScore ? `★ ${(anime.averageScore / 10).toFixed(1)} / 10` : "—"}</dd></div>
+          <div><dt>Popularité</dt><dd>${anime.popularity ? anime.popularity.toLocaleString("fr-FR") : "—"}</dd></div>
+          <div><dt>Studio principal</dt><dd>${safe(studios || "Non précisé")}</dd></div>
+        </dl>
+      </aside>
+    </section>
+    <p class="detail-source">Données de catalogue fournies par <a href="https://anilist.co/anime/${anime.id}" target="_blank" rel="noopener noreferrer">AniList</a>. Cette fiche ne diffuse aucune vidéo.</p>
+  `;
+}
+
+async function load() {
+  if (!Number.isInteger(id) || id <= 0) {
+    root.innerHTML = '<div class="empty-state">Cette fiche anime est introuvable. Retourne au catalogue et choisis un titre.</div>';
+    return;
+  }
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify({query, variables:{id}})
+    });
+    if (!response.ok) throw new Error("Fiche indisponible");
+    const payload = await response.json();
+    const anime = payload.data?.Media;
+    if (!anime) throw new Error("Anime introuvable");
+    render(anime);
+  } catch (error) {
+    root.innerHTML = '<div class="empty-state">Impossible de charger cette fiche pour le moment. Vérifie ta connexion puis réessaie.</div>';
+  }
+}
+load();
