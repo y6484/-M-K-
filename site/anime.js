@@ -1,7 +1,7 @@
 const API = "https://graphql.anilist.co";
 const root = document.querySelector("#anime-detail");
 const id = Number(new URLSearchParams(location.search).get("id"));
-
+const KEY = "anime-revolution-favorites";
 const query = `
 query ($id: Int) {
   Media(id: $id, type: ANIME) {
@@ -19,15 +19,23 @@ query ($id: Int) {
     averageScore
     popularity
     genres
+    isAdult
     studios(isMain: true) { nodes { name siteUrl } }
     siteUrl
   }
 }`;
-
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
+}
+function getSaved(){try{return JSON.parse(localStorage.getItem(KEY)||"[]").map(Number)}catch{return[]}}
+function toggleSaved(){
+ const current=getSaved();const exists=current.includes(id);
+ const next=exists?current.filter(value=>value!==id):[...current,id];
+ localStorage.setItem(KEY,JSON.stringify(next));
+ const button=document.querySelector("#favorite-toggle");
+ if(button){button.classList.toggle("is-saved",!exists);button.textContent=!exists?"♥ Ajouter aux favoris":"♡ Retirer des favoris";button.setAttribute("aria-pressed",String(!exists));}
 }
 function formatName(value) {
   return ({TV:"Série TV", TV_SHORT:"Série courte", MOVIE:"Film", OVA:"OVA", ONA:"ONA", SPECIAL:"Spécial", MUSIC:"Musique"})[value] || value || "Anime";
@@ -36,6 +44,7 @@ function statusName(value) {
   return ({FINISHED:"Terminé", RELEASING:"En cours", NOT_YET_RELEASED:"À venir", CANCELLED:"Annulé", HIATUS:"En pause"})[value] || "Non précisé";
 }
 function render(anime) {
+  if(anime.isAdult){root.innerHTML='<div class="empty-state">Cette fiche n’est pas disponible dans le catalogue public.</div>';return;}
   const title = anime.title.english || anime.title.romaji || "Anime sans titre";
   const cover = anime.coverImage.extraLarge || anime.coverImage.large || "";
   const studios = anime.studios.nodes.map(studio => studio.name).join(", ");
@@ -43,6 +52,7 @@ function render(anime) {
   const description = anime.description
     ? safe(anime.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim())
     : "Aucun résumé n'est disponible pour le moment.";
+  const isSaved=getSaved().includes(id);
   document.title = `${title} — Anime Révolution`;
   root.innerHTML = `
     <section class="detail-hero" style="--detail-banner:url('${safe(anime.bannerImage || cover)}')">
@@ -52,7 +62,8 @@ function render(anime) {
         <h1>${safe(title)}</h1>
         ${anime.title.native ? `<p class="native-title">${safe(anime.title.native)}</p>` : ""}
         <div class="detail-tags"><span>${safe(formatName(anime.format))}</span><span>${safe(statusName(anime.status))}</span>${anime.seasonYear ? `<span>${anime.seasonYear}</span>` : ""}</div>
-        <a class="primary-button" href="${safe(anime.siteUrl)}" target="_blank" rel="noopener noreferrer">Voir la fiche complète <span>↗</span></a>
+        <button class="primary-button favorite-detail ${isSaved?"is-saved":""}" id="favorite-toggle" type="button" aria-pressed="${isSaved}">${isSaved?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button>
+        <a class="text-button detail-external" href="${safe(anime.siteUrl)}" target="_blank" rel="noopener noreferrer">Voir la fiche sur AniList ↗</a>
       </div>
     </section>
     <section class="detail-content">
@@ -74,8 +85,8 @@ function render(anime) {
     </section>
     <p class="detail-source">Données de catalogue fournies par <a href="https://anilist.co/anime/${anime.id}" target="_blank" rel="noopener noreferrer">AniList</a>. Cette fiche ne diffuse aucune vidéo.</p>
   `;
+  document.querySelector("#favorite-toggle").addEventListener("click",toggleSaved);
 }
-
 async function load() {
   if (!Number.isInteger(id) || id <= 0) {
     root.innerHTML = '<div class="empty-state">Cette fiche anime est introuvable. Retourne au catalogue et choisis un titre.</div>';
