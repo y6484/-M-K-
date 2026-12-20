@@ -85,3 +85,5 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 .player-source-row .primary-button{border:0;cursor:pointer;white-space:nowrap}
 .player-status{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
 @media(max-width:560px){.player-section{padding:18px 14px}.player-heading h2{font-size:22px}.player-source-row{flex-direction:column}.player-source-row .primary-button{justify-content:center}}
+
+.anime-youtube-frame{border:0;}
