@@ -1,31 +1,31 @@
-# Anime Révolution API
+# Anime Révolution Video API
 
-Backend Python séparé du site statique et du bot WhatsApp.
+API FastAPI hébergée séparément du site et du bot WhatsApp. Les vidéos restent hébergées sur un stockage/service externe autorisé ; Supabase conserve uniquement leurs métadonnées et leurs URL HTTPS.
 
-## Démarrer en local
+## Variables Vercel nécessaires
 
-```bash
-cd backend
-python -m pip install -r requirements.txt
-ADMIN_API_KEY="change-moi-avec-une-cle-secrete" uvicorn main:app --host 0.0.0.0 --port 8000
-```
+- `SUPABASE_URL` : URL du projet `anime-revolution-db`
+- `SUPABASE_SERVICE_ROLE_KEY` : clé secrète du serveur (ne jamais la mettre dans le site)
+- `ADMIN_API_KEY` : mot de passe secret pour ajouter/supprimer des vidéos
+- `ALLOWED_ORIGINS` : `https://anime-revolution.vercel.app`
 
-- Vérification : `GET /`
-- Épisodes publics : `GET /api/anime/{anilist_id}/episodes`
-- Ajouter un épisode : `POST /api/anime/{anilist_id}/episodes` avec l'en-tête `X-Admin-Key`
-- Supprimer un épisode : `DELETE /api/anime/{anilist_id}/episodes/{episode_id}` avec le même en-tête.
+## Routes
 
-Exemple de corps JSON pour un épisode que tu es autorisé à diffuser :
+- `GET /` : état de l'API
+- `GET /api/anime/{anilist_id}/episodes` : épisodes publics d'un anime
+- `POST /api/anime/{anilist_id}/episodes` : ajouter un épisode (en-tête `X-Admin-Key`)
+- `GET /api/videos/{catalog_id}` : vidéos publiques pour un identifiant de catalogue (anime, film ou autre)
+- `POST /api/videos/{catalog_id}` : ajouter une vidéo (admin)
+- `DELETE /api/videos/{catalog_id}/{video_id}` : supprimer une vidéo (admin)
 
+Exemple JSON :
 ```json
 {
-  "season": 1,
-  "episode_number": 1,
   "title": "Épisode 1",
-  "video_url": "https://media.example.com/anime/episode-1.mp4"
+  "episode_number": "1",
+  "video_url": "https://media.example.com/video.mp4",
+  "video_type": "mp4"
 }
 ```
 
-Configure `ADMIN_API_KEY` comme variable secrète sur l'hébergeur et `DATABASE_PATH` vers un stockage persistant. Configure `ALLOWED_ORIGINS` avec le domaine du site. Sans stockage persistant, les données SQLite peuvent être perdues lors d'un redéploiement.
-
-Le backend ne fournit aucune vidéo. Il enregistre uniquement les liens HTTPS ajoutés par l'administrateur après vérification des droits de diffusion. Ne mets jamais la clé admin dans le JavaScript du site.
+Formats du lecteur web : MP4, HLS (.m3u8) et vidéos YouTube dont l'intégration est autorisée. Le serveur ne récupère pas et n'héberge pas de vidéos : il référence uniquement des contenus dont tu as les droits de diffusion. Les URL doivent être HTTPS et le serveur vidéo doit autoriser les requêtes cross-origin (CORS) pour les flux lus dans le navigateur.
