@@ -1,3 +1,1 @@
-// URL publique du backend Python Anime Révolution, sans slash final.
-// Laisser vide jusqu'au déploiement du backend.
-window.ANIME_REVOLUTION_API_BASE = "";
+// URL publique du backend vidéo Anime Révolution.\nwindow.ANIME_REVOLUTION_API_BASE = "https://anime-revolution-api-youssoufatoure111-5457s-projects.vercel.app";\n
