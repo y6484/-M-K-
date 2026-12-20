@@ -1,53 +1,38 @@
+import json
 import os
-import sqlite3
-from pathlib import Path
+import re
 from typing import Optional
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, HttpUrl
 
-APP_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.getenv("DATABASE_PATH", str(APP_DIR / "episodes.db")))
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+ALLOWED_ORIGINS = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "https://anime-revolution.vercel.app").split(",") if x.strip()]
 
-app = FastAPI(title="Anime Révolution API", version="1.0.0")
+app = FastAPI(title="Anime Révolution Video API", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in ALLOWED_ORIGINS if origin.strip()],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-Admin-Key"],
 )
 
-
-def connect():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(DB_PATH)
-    db.row_factory = sqlite3.Row
-    db.execute("""
-        CREATE TABLE IF NOT EXISTS episodes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            anime_id INTEGER NOT NULL,
-            season INTEGER NOT NULL DEFAULT 1,
-            episode_number INTEGER NOT NULL,
-            title TEXT NOT NULL,
-            video_url TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE(anime_id, season, episode_number)
-        )
-    """)
-    db.commit()
-    return db
-
-
-class EpisodeInput(BaseModel):
-    season: int = Field(default=1, ge=1, le=100)
-    episode_number: int = Field(ge=1, le=10000)
+class VideoInput(BaseModel):
     title: str = Field(min_length=1, max_length=160)
+    episode_number: Optional[str] = Field(default=None, max_length=40)
     video_url: HttpUrl
+    video_type: str = Field(default="auto", pattern="^(auto|mp4|hls|youtube)$")
 
+def require_config():
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        raise HTTPException(status_code=503, detail="Video database is not configured on the server.")
 
 def require_admin(provided_key: Optional[str]):
     if not ADMIN_API_KEY:
@@ -55,58 +40,84 @@ def require_admin(provided_key: Optional[str]):
     if provided_key != ADMIN_API_KEY:
         raise HTTPException(status_code=401, detail="Invalid admin key.")
 
+def supabase_request(method: str, path: str, payload=None):
+    require_config()
+    url = SUPABASE_URL + "/rest/v1/" + path
+    body = None if payload is None else json.dumps(payload).encode("utf-8")
+    request = Request(url, data=body, method=method, headers={
+        "apikey": SUPABASE_SERVICE_ROLE_KEY,
+        "Authorization": "Bearer " + SUPABASE_SERVICE_ROLE_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Prefer": "return=representation",
+    })
+    try:
+        with urlopen(request, timeout=15) as response:
+            raw = response.read().decode("utf-8")
+            return json.loads(raw) if raw else []
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise HTTPException(status_code=502, detail="Database request failed: " + detail[:300])
+    except (URLError, TimeoutError):
+        raise HTTPException(status_code=502, detail="Video database is temporarily unreachable.")
+
+def list_videos(catalog_id: str):
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{1,100}", catalog_id):
+        raise HTTPException(status_code=400, detail="Invalid catalogue ID.")
+    rows = supabase_request(
+        "GET",
+        "episodes?select=id,anime_id,title,episode_number,video_url,video_type,created_at"
+        "&anime_id=eq." + quote(catalog_id, safe="") +
+        "&order=created_at.asc"
+    )
+    return {"items": rows}
+
+def create_video(catalog_id: str, video: VideoInput, key: Optional[str]):
+    require_admin(key)
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{1,100}", catalog_id):
+        raise HTTPException(status_code=400, detail="Invalid catalogue ID.")
+    url = str(video.video_url)
+    if not url.startswith("https://"):
+        raise HTTPException(status_code=400, detail="Only HTTPS video URLs are accepted.")
+    return supabase_request("POST", "episodes", {
+        "anime_id": catalog_id,
+        "title": video.title.strip(),
+        "episode_number": video.episode_number,
+        "video_url": url,
+        "video_type": video.video_type,
+    })
 
 @app.get("/")
 def health():
-    return {"service": "Anime Révolution API", "status": "ok"}
-
+    return {"service": "Anime Révolution Video API", "status": "ok"}
 
 @app.get("/api/anime/{anime_id}/episodes")
-def list_episodes(anime_id: int):
-    if anime_id <= 0:
-        raise HTTPException(status_code=400, detail="Invalid anime ID.")
-    with connect() as db:
-        rows = db.execute(
-            "SELECT id, anime_id, season, episode_number, title, video_url "
-            "FROM episodes WHERE anime_id = ? ORDER BY season, episode_number",
-            (anime_id,),
-        ).fetchall()
-    return {"items": [dict(row) for row in rows]}
+def get_anime_episodes(anime_id: str):
+    return list_videos(anime_id)
 
+@app.get("/api/videos/{catalog_id}")
+def get_catalog_videos(catalog_id: str):
+    return list_videos(catalog_id)
 
 @app.post("/api/anime/{anime_id}/episodes")
-def add_episode(anime_id: int, episode: EpisodeInput, x_admin_key: Optional[str] = Header(default=None)):
-    require_admin(x_admin_key)
-    if anime_id <= 0:
-        raise HTTPException(status_code=400, detail="Invalid anime ID.")
-    url = str(episode.video_url)
-    if not url.startswith("https://"):
-        raise HTTPException(status_code=400, detail="Only HTTPS video URLs are accepted.")
-    with connect() as db:
-        try:
-            cursor = db.execute(
-                "INSERT INTO episodes (anime_id, season, episode_number, title, video_url) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (anime_id, episode.season, episode.episode_number, episode.title.strip(), url),
-            )
-            db.commit()
-        except sqlite3.IntegrityError:
-            raise HTTPException(status_code=409, detail="This episode already exists.")
-        row = db.execute(
-            "SELECT id, anime_id, season, episode_number, title, video_url "
-            "FROM episodes WHERE id = ?", (cursor.lastrowid,)
-        ).fetchone()
-    return dict(row)
+def add_anime_episode(anime_id: str, video: VideoInput, x_admin_key: Optional[str] = Header(default=None)):
+    return create_video(anime_id, video, x_admin_key)
 
+@app.post("/api/videos/{catalog_id}")
+def add_catalog_video(catalog_id: str, video: VideoInput, x_admin_key: Optional[str] = Header(default=None)):
+    return create_video(catalog_id, video, x_admin_key)
 
 @app.delete("/api/anime/{anime_id}/episodes/{episode_id}")
-def delete_episode(anime_id: int, episode_id: int, x_admin_key: Optional[str] = Header(default=None)):
+def delete_anime_episode(anime_id: str, episode_id: int, x_admin_key: Optional[str] = Header(default=None)):
+    return delete_catalog_video(anime_id, episode_id, x_admin_key)
+
+@app.delete("/api/videos/{catalog_id}/{video_id}")
+def delete_catalog_video(catalog_id: str, video_id: int, x_admin_key: Optional[str] = Header(default=None)):
     require_admin(x_admin_key)
-    with connect() as db:
-        cursor = db.execute(
-            "DELETE FROM episodes WHERE id = ? AND anime_id = ?", (episode_id, anime_id)
-        )
-        db.commit()
-    if cursor.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Episode not found.")
-    return {"deleted": True}
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{1,100}", catalog_id):
+        raise HTTPException(status_code=400, detail="Invalid catalogue ID.")
+    rows = supabase_request(
+        "DELETE",
+        "episodes?id=eq." + str(video_id) + "&anime_id=eq." + quote(catalog_id, safe="")
+    )
+    return {"deleted": True, "result": rows}
