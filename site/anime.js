@@ -119,7 +119,7 @@ async function loadEpisodeLibrary() {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'episode-item';
-      button.textContent = 'S' + episode.season + ' · Épisode ' + episode.episode_number + ' — ' + episode.title;
+      button.textContent = (episode.episode_number ? 'Épisode ' + episode.episode_number + ' — ' : '') + episode.title;
       button.addEventListener('click', () => {
         loadAuthorizedVideo(episode.video_url);
         document.querySelector('#player-status').textContent = 'Épisode sélectionné : ' + episode.title;
