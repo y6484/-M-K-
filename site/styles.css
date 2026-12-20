@@ -87,3 +87,11 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 @media(max-width:560px){.player-section{padding:18px 14px}.player-heading h2{font-size:22px}.player-source-row{flex-direction:column}.player-source-row .primary-button{justify-content:center}}
 
 .anime-youtube-frame{border:0;}
+
+/* Bibliothèque d'épisodes connectée à l'API Anime Révolution */
+
+.episode-library{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}
+.episode-library h3{margin:0 0 12px;font:600 1rem "Space Grotesk",sans-serif;color:#fff}
+.episode-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.episode-item{width:100%;padding:12px 14px;text-align:left;border:1px solid rgba(190,130,255,.24);border-radius:12px;background:rgba(150,90,220,.09);color:#f7efff;font:500 .9rem "DM Sans",sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.episode-item:hover,.episode-item:focus-visible{background:rgba(190,110,255,.18);border-color:#c58cff;outline:none}
