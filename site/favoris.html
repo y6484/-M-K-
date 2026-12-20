@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090711"><meta name="description" content="Ta liste personnelle d'animes favoris sur Anime Révolution.">
+  <title>Mes favoris — Anime Révolution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css"><script src="./favorites.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a><nav class="desktop-nav"><a href="./index.html#accueil">Accueil</a><a href="./index.html#catalogue">Catalogue</a><a class="active" href="./favoris.html">Favoris</a></nav><a class="back-link" href="./index.html#catalogue">← Explorer le catalogue</a></header>
+  <main class="detail-main favorites-main">
+    <div class="favorites-heading"><p class="eyebrow">TA COLLECTION PERSONNELLE</p><h1>Mes <span>favoris</span></h1><p class="section-note" id="favorites-note">Tes animes enregistrés sur cet appareil.</p></div>
+    <div class="anime-grid" id="favorites-grid"><div class="loading-state">Chargement de tes favoris…</div></div>
+  </main>
+  <footer><a class="brand footer-brand" href="./index.html"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a><p>Ta liste est conservée dans le navigateur de cet appareil.</p><span>© 2026 ANIME RÉVOLUTION</span></footer>
+  <nav class="mobile-nav"><a href="./index.html#accueil"><span>⌂</span>Accueil</a><a href="./index.html#catalogue"><span>▦</span>Catalogue</a><a class="selected" href="./favoris.html"><span>♥</span>Favoris</a></nav>
+</body>
+</html>
