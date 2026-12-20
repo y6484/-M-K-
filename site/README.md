@@ -14,8 +14,8 @@ Le catalogue et les fiches utilisent l'API GraphQL publique d'AniList (`https://
 ## Lancer et publier
 Ouvre `index.html` avec un serveur web local. Pour publier sur un hébergement statique, configure `site/` comme répertoire racine.
 
-## Lecture vidéo
-Le site est actuellement un catalogue de découverte, pas un lecteur vidéo. Aucune source de streaming non autorisée n'est intégrée. Toute lecture future devra passer par des diffuseurs qui disposent des droits nécessaires.
+## Visionnage
+Les fiches récupèrent les liens de type `STREAMING` exposés par AniList et ouvrent les services référencés dans un nouvel onglet. La disponibilité dépend du pays et de l'abonnement. Le site ne copie, ne relaie et n'héberge aucun flux vidéo. Anipy-server n'est pas installé : il s'agit d'un service Python distinct, qui nécessiterait un hébergement backend et une source vidéo dont les droits de diffusion sont établis.
 
 ## Conservation des favoris
 Les favoris sont enregistrés avec le stockage local du navigateur. Ils ne sont pas synchronisés entre plusieurs appareils et ne nécessitent pas de compte.
