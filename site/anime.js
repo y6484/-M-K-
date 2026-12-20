@@ -44,6 +44,33 @@ function formatName(value) {
 function statusName(value) {
   return ({FINISHED:"Terminé", RELEASING:"En cours", NOT_YET_RELEASED:"À venir", CANCELLED:"Annulé", HIATUS:"En pause"})[value] || "Non précisé";
 }
+let activeHls = null;
+function loadAuthorizedVideo(rawUrl) {
+  const status = document.querySelector('#player-status');
+  const video = document.querySelector('#anime-player');
+  const url = String(rawUrl || '').trim();
+  if (!video || !status) return;
+  let parsed;
+  try { parsed = new URL(url); } catch { status.textContent = 'Adresse vidéo invalide.'; return; }
+  if (parsed.protocol !== 'https:') { status.textContent = 'Pour ta sécurité, utilise uniquement une adresse HTTPS.'; return; }
+  if (activeHls) { activeHls.destroy(); activeHls = null; }
+  video.pause(); video.removeAttribute('src'); video.load();
+  status.textContent = 'Chargement de la vidéo…';
+  if (/\.m3u8(?:$|[?#])/i.test(parsed.href)) {
+    if (window.Hls && Hls.isSupported()) {
+      activeHls = new Hls(); activeHls.loadSource(parsed.href); activeHls.attachMedia(video);
+      activeHls.on(Hls.Events.MANIFEST_PARSED, () => { status.textContent = 'Vidéo prête. Appuie sur Lecture.'; });
+      activeHls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) status.textContent = 'Lecture impossible : vérifie la source et ses autorisations CORS.'; });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) { video.src = parsed.href; status.textContent = 'Flux chargé. Appuie sur Lecture.'; }
+    else { status.textContent = 'Ce navigateur ne prend pas en charge ce flux HLS.'; }
+  } else {
+    video.src = parsed.href;
+    video.addEventListener('loadedmetadata', () => { status.textContent = 'Vidéo prête. Appuie sur Lecture.'; }, {once:true});
+    video.addEventListener('error', () => { status.textContent = 'Impossible de lire ce fichier. Vérifie le lien MP4 et les autorisations du serveur.'; }, {once:true});
+    video.load();
+  }
+  try { localStorage.setItem('anime-revolution-player-' + id, parsed.href); } catch {}
+}
 function render(anime) {
   if(anime.isAdult){root.innerHTML='<div class="empty-state">Cette fiche n’est pas disponible dans le catalogue public.</div>';return;}
   const title = anime.title.english || anime.title.romaji || "Anime sans titre";
@@ -73,6 +100,15 @@ function render(anime) {
         <a class="text-button detail-external" href="${safe(anime.siteUrl)}" target="_blank" rel="noopener noreferrer">Voir la fiche sur AniList ↗</a>
       </div>
     </section>
+    <section class="player-section" aria-label="Lecteur vidéo">
+      <div class="player-heading"><div><p class="eyebrow">LECTEUR INTÉGRÉ</p><h2>Regarder <span>l’épisode</span></h2><p class="watch-note">Ajoute une adresse directe MP4 ou HLS provenant d’une source que tu es autorisé à utiliser.</p></div></div>
+      <video id="anime-player" class="anime-player" controls playsinline preload="metadata"></video>
+      <form id="player-source-form" class="player-source-form">
+        <label for="player-source">Lien vidéo autorisé (MP4 / M3U8)</label>
+        <div class="player-source-row"><input id="player-source" type="url" inputmode="url" placeholder="https://exemple.com/video.mp4" autocomplete="off" required><button type="submit" class="primary-button">Lire ▶</button></div>
+        <p id="player-status" class="player-status" role="status">Aucune vidéo n’est chargée. Les liens de plateformes officielles restent disponibles plus bas.</p>
+      </form>
+    </section>
     <section class="watch-section">
       <div><p class="eyebrow">VISIONNAGE</p><h2>Où regarder <span>cet anime</span> ?</h2><p class="watch-note">Liens vers les services de streaming référencés. La disponibilité dépend de ton pays et de ton abonnement.</p></div>
       <div class="streaming-providers">${streamingSection}</div>
@@ -96,7 +132,11 @@ function render(anime) {
     </section>
     <p class="detail-source">Données de catalogue et liens de plateformes référencés par <a href="https://anilist.co/anime/${anime.id}" target="_blank" rel="noopener noreferrer">AniList</a>. La lecture est effectuée sur le service officiel choisi.</p>
   `;
-  document.querySelector("#favorite-toggle").addEventListener("click",toggleSaved);
+  document.querySelector('#favorite-toggle').addEventListener('click',toggleSaved);
+  const playerForm = document.querySelector('#player-source-form');
+  const playerInput = document.querySelector('#player-source');
+  playerForm.addEventListener('submit', event => { event.preventDefault(); loadAuthorizedVideo(playerInput.value); });
+  try { const savedSource = localStorage.getItem('anime-revolution-player-' + id); if (savedSource) { playerInput.value = savedSource; loadAuthorizedVideo(savedSource); } } catch {}
 }
 async function load() {
   if (!Number.isInteger(id) || id <= 0) {
