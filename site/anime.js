@@ -50,8 +50,34 @@ function loadAuthorizedVideo(rawUrl) {
   const video = document.querySelector('#anime-player');
   const url = String(rawUrl || '').trim();
   if (!video || !status) return;
+  const oldFrame = document.querySelector('#anime-youtube-frame');
+  if (oldFrame) oldFrame.remove();
+  video.hidden = false;
   let parsed;
   try { parsed = new URL(url); } catch { status.textContent = 'Adresse vidéo invalide.'; return; }
+  const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+  let youtubeId = '';
+  if (host === 'youtu.be') youtubeId = parsed.pathname.split('/').filter(Boolean)[0] || '';
+  if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+    if (parsed.pathname === '/watch') youtubeId = parsed.searchParams.get('v') || '';
+    else if (/^\\/(embed|shorts)\\//.test(parsed.pathname)) youtubeId = parsed.pathname.split('/')[2] || '';
+  }
+  if (youtubeId && /^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
+    if (activeHls) { activeHls.destroy(); activeHls = null; }
+    video.pause(); video.removeAttribute('src'); video.load(); video.hidden = true;
+    const frame = document.createElement('iframe');
+    frame.id = 'anime-youtube-frame';
+    frame.className = 'anime-player anime-youtube-frame';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeId) + '?playsinline=1&rel=0';
+    frame.title = 'Lecteur vidéo intégré';
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allowFullscreen = true;
+    video.insertAdjacentElement('afterend', frame);
+    status.textContent = 'Lecteur YouTube intégré. Si la vidéo autorise l’intégration, appuie sur Lecture.';
+    try { localStorage.setItem('anime-revolution-player-' + id, parsed.href); } catch {}
+    return;
+  }
   if (parsed.protocol !== 'https:') { status.textContent = 'Pour ta sécurité, utilise uniquement une adresse HTTPS.'; return; }
   if (activeHls) { activeHls.destroy(); activeHls = null; }
   video.pause(); video.removeAttribute('src'); video.load();
@@ -104,8 +130,8 @@ function render(anime) {
       <div class="player-heading"><div><p class="eyebrow">LECTEUR INTÉGRÉ</p><h2>Regarder <span>l’épisode</span></h2><p class="watch-note">Ajoute une adresse directe MP4 ou HLS provenant d’une source que tu es autorisé à utiliser.</p></div></div>
       <video id="anime-player" class="anime-player" controls playsinline preload="metadata"></video>
       <form id="player-source-form" class="player-source-form">
-        <label for="player-source">Lien vidéo autorisé (MP4 / M3U8)</label>
-        <div class="player-source-row"><input id="player-source" type="url" inputmode="url" placeholder="https://exemple.com/video.mp4" autocomplete="off" required><button type="submit" class="primary-button">Lire ▶</button></div>
+        <label for="player-source">Lien vidéo autorisé (MP4 / M3U8 / YouTube)</label>
+        <div class="player-source-row"><input id="player-source" type="url" inputmode="url" placeholder="Lien MP4, M3U8 ou vidéo YouTube autorisée" autocomplete="off" required><button type="submit" class="primary-button">Lire ▶</button></div>
         <p id="player-status" class="player-status" role="status">Aucune vidéo n’est chargée. Les liens de plateformes officielles restent disponibles plus bas.</p>
       </form>
     </section>
