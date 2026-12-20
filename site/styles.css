@@ -72,3 +72,16 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 .streaming-provider span+span{color:#c9a8ff;font-size:10px}
 .streaming-provider:hover{border-color:#d58cff;background:#9b63ff25}
 @media(max-width:650px){.watch-section{grid-template-columns:1fr;gap:12px;padding:19px 15px}.watch-section h2{font-size:22px}}
+
+/* Lecteur vidéo intégré (sources autorisées uniquement) */
+.player-section{margin:28px 0 22px;padding:24px;border:1px solid #9b63ff44;border-radius:16px;background:linear-gradient(145deg,#171124,#0d0a17)}
+.player-heading h2{font:700 26px "Space Grotesk";margin:8px 0}
+.player-heading h2 span{color:#c39bff}
+.anime-player{display:block;width:100%;max-height:68vh;aspect-ratio:16/9;margin:18px 0;background:#030207;border:1px solid #ffffff18;border-radius:12px}
+.player-source-form label{display:block;margin-bottom:8px;color:#d9c9f3;font-size:12px;font-weight:700}
+.player-source-row{display:flex;gap:10px}
+.player-source-row input{min-width:0;flex:1;padding:13px 14px;border:1px solid #ffffff20;border-radius:10px;background:#090711;color:#fff;font:12px "DM Sans"}
+.player-source-row input:focus{outline:2px solid #9b63ff88}
+.player-source-row .primary-button{border:0;cursor:pointer;white-space:nowrap}
+.player-status{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:560px){.player-section{padding:18px 14px}.player-heading h2{font-size:22px}.player-source-row{flex-direction:column}.player-source-row .primary-button{justify-content:center}}
