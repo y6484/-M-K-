@@ -55,12 +55,12 @@ function loadAuthorizedVideo(rawUrl) {
   video.hidden = false;
   let parsed;
   try { parsed = new URL(url); } catch { status.textContent = 'Adresse vidéo invalide.'; return; }
-  const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
   let youtubeId = '';
   if (host === 'youtu.be') youtubeId = parsed.pathname.split('/').filter(Boolean)[0] || '';
   if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
     if (parsed.pathname === '/watch') youtubeId = parsed.searchParams.get('v') || '';
-    else if (/^\\/(embed|shorts)\\//.test(parsed.pathname)) youtubeId = parsed.pathname.split('/')[2] || '';
+    else if (/^\/(embed|shorts)\//.test(parsed.pathname)) youtubeId = parsed.pathname.split('/')[2] || '';
   }
   if (youtubeId && /^[a-zA-Z0-9_-]{11}$/.test(youtubeId)) {
     if (activeHls) { activeHls.destroy(); activeHls = null; }
