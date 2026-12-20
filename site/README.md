@@ -1,27 +1,17 @@
 # Anime Révolution — site
 
-Première interface web indépendante du bot WhatsApp déjà présent à la racine du dépôt.
+Site vitrine/catalogue en français, avec une interface sombre, violette et rose adaptée aux mobiles.
 
-## Aperçu
+## Pages
+- `index.html` : accueil, recherche, filtres et catalogue des tendances.
+- `anime.html?id=ID` : fiche détaillée d'un anime (résumé, genres, studio, épisodes et note).
+- Navigation mobile fixe en bas de l'écran.
 
-- Interface responsive pensée mobile en premier
-- Accueil et identité visuelle Anime Révolution
-- Catalogue et recherche connectés à l'API publique AniList pour les fiches et métadonnées
-- Filtres séries, films et OVA/spéciaux
-- Les fiches ouvrent leur page d'information AniList
+## Données
+Le catalogue et les fiches utilisent l'API GraphQL publique d'AniList (`https://graphql.anilist.co`). Une connexion Internet est nécessaire pour charger les données.
 
-## Lancer en local
+## Lancer localement
+Ouvre `index.html` avec un petit serveur web local. Pour publier le site, configure l'hébergement statique avec `site/` comme répertoire racine.
 
-Ouvre `index.html` dans un navigateur ou sers le dossier avec un serveur statique.
-
-## À propos de la vidéo
-
-Cette première version est un catalogue de découverte : elle ne prétend pas héberger ni fournir des épisodes. Toute fonction de lecture devra utiliser des vidéos et diffuseurs disposant des autorisations nécessaires.
-
-## Structure
-
-- `index.html` : structure de la page
-- `styles.css` : thème visuel et responsive
-- `app.js` : recherche et catalogue AniList
-
-Le bot WhatsApp à la racine n'a pas été modifié.
+## Lecture vidéo
+Le site est actuellement un catalogue de découverte, pas un lecteur vidéo. Toute lecture future devra passer par des plateformes et sources autorisées.
