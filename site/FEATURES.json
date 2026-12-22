@@ -1,0 +1,122 @@
+{
+  "project": {
+    "name": "Anime Révolution",
+    "repository": "y6484/-M-K-",
+    "website_directory": "site/",
+    "production_url": "https://anime-revolution.vercel.app",
+    "language": "fr",
+    "design": {
+      "theme": "dark",
+      "palette": ["deep violet", "luminous violet", "pink accents"],
+      "responsive": true
+    }
+  },
+  "ai_development_rules": {
+    "inspect_before_editing": true,
+    "preserve_existing_features": true,
+    "website_scope": "site/",
+    "protect_unrelated_whatsapp_bot": true,
+    "no_secrets_in_repository": true,
+    "no_fake_apis_or_test_claims": true,
+    "require_authorized_video_sources": true
+  },
+  "implemented_features": [
+    {
+      "id": "catalogue-anilist",
+      "name": "Catalogue anime AniList",
+      "status": "implemented",
+      "files": ["site/index.html", "site/app.js"],
+      "details": "Catalogue français chargé depuis AniList GraphQL, avec tendances et affichage par cartes."
+    },
+    {
+      "id": "search",
+      "name": "Recherche par titre",
+      "status": "implemented",
+      "files": ["site/index.html", "site/app.js"]
+    },
+    {
+      "id": "format-filters",
+      "name": "Filtres séries, films et OVA",
+      "status": "implemented",
+      "files": ["site/index.html", "site/app.js"]
+    },
+    {
+      "id": "pagination",
+      "name": "Chargement progressif du catalogue",
+      "status": "implemented",
+      "files": ["site/app.js"]
+    },
+    {
+      "id": "anime-details",
+      "name": "Fiche détaillée d'un anime",
+      "status": "implemented",
+      "files": ["site/anime.html", "site/anime.js"]
+    },
+    {
+      "id": "local-favourites",
+      "name": "Favoris enregistrés sur l'appareil",
+      "status": "implemented",
+      "files": ["site/favoris.html", "site/favorites.js", "site/app.js", "site/anime.js"],
+      "details": "Stockage local du navigateur; pas de synchronisation entre appareils."
+    },
+    {
+      "id": "official-streaming-links",
+      "name": "Liens vers les plateformes de diffusion référencées",
+      "status": "implemented",
+      "files": ["site/anime.js"],
+      "details": "Liens officiels AniList; disponibilité variable selon pays et abonnement."
+    },
+    {
+      "id": "authorized-player",
+      "name": "Lecteur vidéo MP4, HLS et YouTube autorisés",
+      "status": "implemented",
+      "files": ["site/anime.html", "site/anime.js"],
+      "details": "Le lecteur ne fournit pas de catalogue vidéo automatique. L'utilisateur doit fournir une source autorisée."
+    },
+    {
+      "id": "episode-api",
+      "name": "Chargement des épisodes depuis le backend du site",
+      "status": "partial",
+      "files": ["site/anime.js", "site/config.js", "site/main.py", "site/server/"],
+      "details": "L'interface interroge /api/anime/{id}/episodes; vérifier l'implémentation serveur avant d'annoncer la fonctionnalité complète."
+    },
+    {
+      "id": "mobile-navigation",
+      "name": "Navigation mobile fixe",
+      "status": "implemented",
+      "files": ["site/index.html", "site/anime.html", "site/favoris.html", "site/styles.css"]
+    }
+  ],
+  "planned_features": [
+    {
+      "id": "watch-progress",
+      "name": "Reprendre la lecture et mémoriser la progression",
+      "status": "planned",
+      "priority": "high",
+      "requirements": "Sauvegarder la progression localement par anime/épisode uniquement pour les vidéos autorisées."
+    },
+    {
+      "id": "watchlist",
+      "name": "Liste à regarder",
+      "status": "planned",
+      "priority": "medium",
+      "requirements": "Créer une liste distincte des favoris sans casser le stockage existant."
+    },
+    {
+      "id": "genre-discovery",
+      "name": "Découverte par genres",
+      "status": "planned",
+      "priority": "medium",
+      "requirements": "Utiliser les données AniList et garder les filtres compatibles avec la recherche."
+    },
+    {
+      "id": "catalogue-error-retry",
+      "name": "Bouton réessayer en cas d'erreur réseau",
+      "status": "planned",
+      "priority": "medium",
+      "requirements": "Ajouter un état d'erreur accessible sans bloquer la navigation."
+    }
+  ],
+  "status_values": ["implemented", "partial", "planned", "blocked"],
+  "update_policy": "DeepSeek must update feature status only after inspecting and implementing or verifying the feature."
+}
