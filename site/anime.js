@@ -97,38 +97,91 @@ function loadAuthorizedVideo(rawUrl) {
   }
   try { localStorage.setItem('anime-revolution-player-' + id, parsed.href); } catch {}
 }
+function parseEpisodeOrder(value) {
+  const raw = String(value || "").trim();
+  let match = raw.match(/^s(\\d+)\\s*[-._ ]?\\s*e(\\d+)/i)
+    || raw.match(/saison\\s*(\\d+).*?(?:ep(?:isode)?\\s*)?(\\d+)/i)
+    || raw.match(/season\\s*(\\d+).*?(?:ep(?:isode)?\\s*)?(\\d+)/i)
+    || raw.match(/^(\\d+)\\s*x\\s*(\\d+)$/i);
+  if (match) return { season: Number(match[1]), episode: Number(match[2]), label: `S${match[1]} · Épisode ${match[2]}` };
+  match = raw.match(/^(?:ep(?:isode)?\\s*)?(\\d+)$/i);
+  if (match) return { season: null, episode: Number(match[1]), label: `Épisode ${match[1]}` };
+  return { season: null, episode: Number.MAX_SAFE_INTEGER, label: raw || "Épisode" };
+}
 async function loadEpisodeLibrary() {
   const list = document.querySelector('#episode-list');
-  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\/$/, '');
+  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\\/$/, '');
   if (!list) return;
   if (!base) {
-    list.innerHTML = '<p class="streaming-empty">La bibliothèque sera activée dès que le serveur vidéo Anime Révolution sera déployé.</p>';
+    list.innerHTML = '<p class="streaming-empty">La bibliothèque vidéo n’est pas encore configurée sur le serveur.</p>';
     return;
   }
+  list.innerHTML = '<p class="streaming-empty">Chargement des épisodes…</p>';
   try {
-    const response = await fetch(base + '/api/anime/' + id + '/episodes', {headers:{'Accept':'application/json'}});
-    if (!response.ok) throw new Error('API indisponible');
+    const response = await fetch(base + '/api/anime/' + encodeURIComponent(id) + '/episodes', {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!response.ok) throw new Error('API indisponible (' + response.status + ')');
     const payload = await response.json();
     const episodes = Array.isArray(payload.items) ? payload.items : [];
     if (!episodes.length) {
-      list.innerHTML = '<p class="streaming-empty">Aucun épisode ajouté pour le moment.</p>';
+      list.innerHTML = '<div class="episode-empty"><strong>Aucun épisode ajouté ici pour le moment.</strong><p>Les épisodes apparaîtront dès que des liens de diffusion autorisés auront été ajoutés dans l’administration. Tu peux aussi consulter les plateformes officielles ci-dessous.</p></div>';
       return;
     }
-    list.innerHTML = '';
+    const groups = new Map();
     episodes.forEach(episode => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'episode-item';
-      button.textContent = (episode.episode_number ? 'Épisode ' + episode.episode_number + ' — ' : '') + episode.title;
-      button.addEventListener('click', () => {
-        loadAuthorizedVideo(episode.video_url);
-        document.querySelector('#player-status').textContent = 'Épisode sélectionné : ' + episode.title;
-        document.querySelector('#anime-player').scrollIntoView({behavior:'smooth', block:'center'});
-      });
-      list.appendChild(button);
+      const order = parseEpisodeOrder(episode.episode_number);
+      const groupName = order.season ? 'Saison ' + order.season : 'Épisodes';
+      if (!groups.has(groupName)) groups.set(groupName, []);
+      groups.get(groupName).push({ episode, order });
     });
-  } catch {
-    list.innerHTML = '<p class="streaming-empty">Le serveur de la bibliothèque est momentanément indisponible.</p>';
+    const sortedGroups = [...groups.entries()].sort((a, b) => {
+      const an = Number((a[0].match(/\\d+/) || [])[0] || 0);
+      const bn = Number((b[0].match(/\\d+/) || [])[0] || 0);
+      if (a[0] === 'Épisodes') return -1;
+      if (b[0] === 'Épisodes') return 1;
+      return an - bn;
+    });
+    list.replaceChildren();
+    sortedGroups.forEach(([groupName, entries]) => {
+      const section = document.createElement('section');
+      section.className = 'episode-season';
+      const heading = document.createElement('h4');
+      heading.textContent = groupName;
+      section.appendChild(heading);
+      const grid = document.createElement('div');
+      grid.className = 'episode-season-grid';
+      entries.sort((a, b) => a.order.episode - b.order.episode);
+      entries.forEach(({ episode, order }) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'episode-item';
+        button.dataset.episodeId = String(episode.id);
+        const number = document.createElement('span');
+        number.className = 'episode-number';
+        number.textContent = order.label;
+        const title = document.createElement('strong');
+        title.textContent = episode.title || 'Épisode sans titre';
+        const action = document.createElement('small');
+        action.textContent = 'Lire l’épisode  ▶';
+        button.append(number, title, action);
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.episode-item.is-playing').forEach(item => item.classList.remove('is-playing'));
+          button.classList.add('is-playing');
+          loadAuthorizedVideo(episode.video_url);
+          const status = document.querySelector('#player-status');
+          if (status) status.textContent = 'Épisode sélectionné : ' + (episode.title || order.label) + '. Appuie sur Lecture si nécessaire.';
+          const player = document.querySelector('#anime-player');
+          const frame = document.querySelector('#anime-youtube-frame');
+          (frame || player)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        grid.appendChild(button);
+      });
+      section.appendChild(grid);
+      list.appendChild(section);
+    });
+  } catch (error) {
+    list.innerHTML = '<div class="episode-empty"><strong>Impossible de charger la bibliothèque.</strong><p>Le serveur vidéo ne répond pas. Réessaie plus tard ou utilise les liens des plateformes officielles.</p></div>';
   }
 }
 function render(anime) {
