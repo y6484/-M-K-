@@ -12,7 +12,7 @@
 <header class="site-header"><a class="brand" href="index.html">ANIME <span>RÉVOLUTION</span></a><nav><a href="index.html">Accueil</a></nav></header>
 <main class="admin-wrap">
 <p class="eyebrow">ESPACE PRIVÉ</p><h1>Administration <span>vidéo</span></h1>
-<p class="admin-small">Ajoute des liens vers des vidéos que tu es autorisé à diffuser. La clé admin reste uniquement dans cette page pendant la session.</p>
+<p class="admin-small">Ajoute des liens vers des épisodes et vidéos que tu es autorisé à diffuser. Pour classer les saisons, utilise le format S1E01, S1E02, S2E01… La clé admin reste uniquement dans cette page pendant la session.</p>
 <section class="admin-panel">
 <h2>Connexion administrateur</h2>
 <label for="admin-key">Clé administrateur</label><input id="admin-key" type="password" autocomplete="off" placeholder="Clé secrète Vercel">
@@ -23,8 +23,8 @@
 <h2>Ajouter une vidéo</h2>
 <form id="video-form">
 <label for="catalog-id">Identifiant catalogue</label><input id="catalog-id" required maxlength="100" placeholder="ID AniList ou identifiant du film">
-<label for="video-title">Titre</label><input id="video-title" required maxlength="160" placeholder="Épisode 1 ou titre du film">
-<label for="episode-number">Numéro (facultatif)</label><input id="episode-number" maxlength="40" placeholder="1">
+<label for="video-title">Titre de l’épisode</label><input id="video-title" required maxlength="160" placeholder="Le début de l’aventure">
+<label for="episode-number">Saison / épisode (facultatif)</label><input id="episode-number" maxlength="40" placeholder="S1E01 ou 1">
 <label for="video-url">URL vidéo HTTPS</label><input id="video-url" type="url" required placeholder="https://...">
 <label for="video-type">Format</label><select id="video-type"><option value="auto">Automatique</option><option value="mp4">MP4</option><option value="hls">HLS (.m3u8)</option><option value="youtube">YouTube intégrable</option></select>
 <button type="submit">Ajouter à la bibliothèque</button>
