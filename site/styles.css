@@ -95,3 +95,28 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 .episode-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .episode-item{width:100%;padding:12px 14px;text-align:left;border:1px solid rgba(190,130,255,.24);border-radius:12px;background:rgba(150,90,220,.09);color:#f7efff;font:500 .9rem "DM Sans",sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
 .episode-item:hover,.episode-item:focus-visible{background:rgba(190,110,255,.18);border-color:#c58cff;outline:none}
+
+
+/* Accueil catalogue — mise en page inspirée des plateformes anime */
+.anime-home .topbar{position:sticky;top:0;background:#090711eF;backdrop-filter:blur(18px);border-bottom-color:#ffffff14}
+.anime-hero{min-height:475px;padding-top:45px;padding-bottom:48px}
+.anime-hero .hero h1 span{display:inline-block}
+.anime-hero-art .art-core{background:radial-gradient(circle at 30% 25%,#442667,#130e22 68%)}
+.quick-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 48px}
+.quick-shelf a{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(130deg,#191326,#100d19);color:var(--white);text-decoration:none;transition:.2s}
+.quick-shelf a:hover{border-color:#a477ff88;transform:translateY(-3px)}
+.quick-shelf a>span{grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#a16aff20;color:#d4b6ff;font-size:20px}
+.quick-shelf b{font:600 13px "Space Grotesk"}
+.quick-shelf small{margin-top:4px;color:var(--muted);font-size:10px}
+.catalogue-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.catalogue-toolbar .filters{margin:23px 0}
+.sort-control{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}
+.sort-control select{border:1px solid var(--line);border-radius:9px;background:#171323;color:#eee;padding:9px 28px 9px 11px;font:600 11px "DM Sans";outline:none}
+.genre-section{padding:15px 0 65px}
+.genre-section .section-heading{margin-bottom:22px}
+.genre-pills{display:flex;flex-wrap:wrap;gap:10px}
+.genre-pills button{border:1px solid #a477ff38;background:#171323;color:#d9c9f0;padding:11px 17px;border-radius:30px;font:600 11px "DM Sans";cursor:pointer;transition:.2s}
+.genre-pills button:hover,.genre-pills button.active{background:#9b63ff30;border-color:#b68bff;color:#fff;box-shadow:0 5px 22px #9b63ff18}
+.anime-card-link:focus-visible,.save-anime:focus-visible,.filter:focus-visible,.genre-pills button:focus-visible{outline:2px solid #d1aaff;outline-offset:3px}
+@media(max-width:760px){.quick-shelf{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:35px}.catalogue-toolbar{align-items:flex-start}.sort-control{margin-bottom:15px}}
+@media(max-width:560px){.anime-hero{padding-top:32px}.quick-shelf{gap:9px}.quick-shelf a{padding:12px;grid-template-columns:35px 1fr;column-gap:9px}.quick-shelf a>span{width:35px;height:35px}.quick-shelf b{font-size:12px}.quick-shelf small{font-size:9px}.catalogue-toolbar{display:block}.catalogue-toolbar .filters{margin:20px 0 10px}.sort-control{justify-content:flex-end}.genre-section{padding-bottom:45px}.genre-pills{gap:7px}.genre-pills button{padding:9px 12px;font-size:10px}}
