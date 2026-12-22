@@ -1,33 +1,38 @@
 # Serveur vidéo Anime Révolution
 
-Ce dossier contient le code source Python de l'API vidéo, rangé dans `site/server/` comme demandé.
+L'API FastAPI est intégrée au site dans le dossier `site/` et est conçue
+pour être exécutée comme une fonction Python sur Vercel.
 
-## Important : hébergement
+## Déploiement Vercel
 
-Le site Vercel actuel est servi comme un site web statique. Vercel ne démarre pas automatiquement un processus Python permanent simplement parce que ces fichiers sont dans `site/`. Ces fichiers sont donc présents dans le dépôt, mais **le serveur n'est pas lancé par le site**.
+Le projet Vercel doit utiliser le dossier racine `site`. Vercel détecte
+FastAPI grâce à `requirements.txt` et charge `main.py`. Ce point d'entrée
+sert aussi les pages HTML, CSS et JavaScript du site.
 
-Pour lancer ce serveur dans un environnement Python :
+Aucun service Render séparé n'est nécessaire.
 
-```bash
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
+## Variables d'environnement Vercel
 
-Variables à configurer uniquement côté serveur :
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `ADMIN_API_KEY`
-- `ALLOWED_ORIGINS`
+Dans les paramètres du projet Vercel, ajouter ces variables pour Production
+(et Preview si tu souhaites tester aussi les aperçus) :
 
-Ne place jamais la clé `SUPABASE_SERVICE_ROLE_KEY` dans les fichiers publics du site.
+- `SUPABASE_URL` : URL du projet Supabase Anime Révolution.
+- `SUPABASE_SERVICE_ROLE_KEY` : clé secrète Supabase, uniquement côté serveur.
+- `ADMIN_API_KEY` : mot de passe administrateur choisi par toi.
 
-## API
+Ne partage jamais ces valeurs dans le code du site ou dans une conversation.
+Après leur ajout, relancer un déploiement.
 
-- `GET /` : état du serveur
-- `GET /api/anime/{anime_id}/episodes` : épisodes d'un anime
-- `POST /api/anime/{anime_id}/episodes` : ajouter un épisode (clé admin requise)
-- `GET /api/videos/{catalog_id}` : vidéos d'un élément du catalogue
-- `POST /api/videos/{catalog_id}` : ajouter une vidéo (clé admin requise)
-- `DELETE /api/videos/{catalog_id}/{video_id}` : supprimer une vidéo (clé admin requise)
+## Routes
 
-Les URL vidéo doivent être en HTTPS et provenir de contenus que tu es autorisé à diffuser. Ce serveur ne récupère pas de flux depuis des sites tiers et n'intègre pas de scraper AnimePahe/Anipy.
+- `GET /` : page d'accueil du site.
+- `GET /api/health` : état de l'API.
+- `GET /api/anime/{anime_id}/episodes` : liste les épisodes.
+- `POST /api/anime/{anime_id}/episodes` : ajoute un épisode (clé admin requise).
+- `GET /api/videos/{catalog_id}` : liste les vidéos d'un élément du catalogue.
+- `POST /api/videos/{catalog_id}` : ajoute une vidéo (clé admin requise).
+- `DELETE /api/videos/{catalog_id}/{video_id}` : supprime une vidéo (clé admin requise).
+
+Les liens vidéo doivent être en HTTPS et correspondre à des contenus que tu es
+autorisé à diffuser. L'API ne télécharge, ne copie et ne contourne aucune source
+vidéo tierce.
