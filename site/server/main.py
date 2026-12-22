@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field, HttpUrl
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
-SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
 ALLOWED_ORIGINS = [
     x.strip()
@@ -41,15 +42,19 @@ class VideoInput(BaseModel):
 
 
 def require_config():
-    if not SUPABASE_URL or not SUPABASE_ANON_KEY:
+    if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
         raise HTTPException(
             status_code=503,
             detail="Video database read access is not configured on the server.",
         )
 
 
+def admin_database_key():
+    return SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY
+
+
 def require_admin(provided_key: Optional[str]):
-    if not ADMIN_API_KEY or not SUPABASE_SERVICE_ROLE_KEY:
+    if not ADMIN_API_KEY or not admin_database_key():
         raise HTTPException(status_code=503, detail="Admin database secrets are not configured.")
     if provided_key != ADMIN_API_KEY:
         raise HTTPException(status_code=401, detail="Invalid admin key.")
@@ -58,22 +63,22 @@ def require_admin(provided_key: Optional[str]):
 def supabase_request(method: str, path: str, payload=None):
     require_config()
     url = SUPABASE_URL + "/rest/v1/" + path
-    api_key = SUPABASE_ANON_KEY if method == "GET" else SUPABASE_SERVICE_ROLE_KEY
+    is_read = method == "GET"
+    api_key = SUPABASE_PUBLISHABLE_KEY if is_read else admin_database_key()
     if not api_key:
         raise HTTPException(status_code=503, detail="Database write access is not configured.")
     body = None if payload is None else json.dumps(payload).encode("utf-8")
-    request = Request(
-        url,
-        data=body,
-        method=method,
-        headers={
-            "apikey": api_key,
-            "Authorization": "Bearer " + api_key,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Prefer": "return=representation",
-        },
-    )
+    headers = {
+        "apikey": api_key,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Prefer": "return=representation",
+    }
+    # New sb_publishable_ and sb_secret_ keys are not JWTs:
+    # send them only in apikey. Legacy service_role keys are JWTs.
+    if not is_read and SUPABASE_SECRET_KEY == "" and SUPABASE_SERVICE_ROLE_KEY:
+        headers["Authorization"] = "Bearer " + api_key
+    request = Request(url, data=body, method=method, headers=headers)
     try:
         with urlopen(request, timeout=15) as response:
             raw = response.read().decode("utf-8")
