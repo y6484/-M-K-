@@ -4,54 +4,75 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090711">
-  <meta name="description" content="Anime Révolution — découvre les univers anime, les nouveautés et les classiques.">
-  <title>Anime Révolution</title>
+  <meta name="description" content="Anime Révolution — catalogue anime, nouveautés, films et séries.">
+  <title>Anime Révolution — Catalogue anime</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
 </head>
-<body>
+<body class="anime-home">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="./index.html" aria-label="Anime Révolution accueil"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a>
     <nav class="desktop-nav" aria-label="Navigation principale">
-      <a class="active" href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#decouvrir">Découvrir</a><a href="./favoris.html">Favoris</a>
+      <a class="active" href="#accueil">Accueil</a><a href="#catalogue">Animes</a><a href="#decouvrir">Genres</a><a href="./favoris.html">Ma liste</a>
     </nav>
-    <form class="search top-search" id="search-form"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Rechercher un anime..." aria-label="Rechercher un anime"><button aria-label="Lancer la recherche">↵</button></form>
+    <form class="search top-search" id="search-form" role="search"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Nom de l'anime..." aria-label="Rechercher un anime"><button aria-label="Lancer la recherche">↵</button></form>
   </header>
   <main>
-    <section class="hero" id="accueil">
+    <section class="hero anime-hero" id="accueil">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot"></span> TON UNIVERS ANIME COMMENCE ICI</p>
-        <h1>Entre dans<br>la <span>révolution.</span></h1>
-        <p class="hero-text">Explore les grandes aventures, découvre les nouveautés et retrouve les univers qui te passionnent.</p>
-        <div class="hero-actions"><a class="primary-button" href="#catalogue">Explorer le catalogue <span>↗</span></a><a class="text-button" href="./favoris.html">♥ Ma liste de favoris</a></div>
-        <div class="hero-foot"><span>ANIME • CULTURE • PASSION</span><span class="hero-line"></span><span>ÉDITION FRANÇAISE</span></div>
+        <p class="eyebrow"><span class="live-dot"></span> LE RENDEZ-VOUS DES FANS D'ANIME</p>
+        <h1>Un monde.<br><span>Mille histoires.</span></h1>
+        <p class="hero-text">Retrouve les séries incontournables, les films et les nouvelles découvertes réunis dans un seul catalogue.</p>
+        <div class="hero-actions"><a class="primary-button" href="#catalogue">Voir le catalogue <span>↗</span></a><a class="text-button" href="./favoris.html">♥ Ma liste</a></div>
+        <div class="hero-foot"><span>CATALOGUE ANIME</span><span class="hero-line"></span><span>FRANÇAIS</span></div>
       </div>
-      <div class="hero-art" aria-label="Illustration graphique Anime Révolution">
+      <div class="hero-art anime-hero-art" aria-label="Univers graphique Anime Révolution">
         <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
-        <div class="art-core"><span>アニメ</span><strong>REVOLUTION</strong><small>DISCOVER YOUR NEXT WORLD</small></div>
-        <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><span class="art-label">EST. 2026</span>
+        <div class="art-core"><span>アニメ</span><strong>ANIME WORLD</strong><small>YOUR NEXT ADVENTURE</small></div>
+        <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><span class="art-label">AR • 2026</span>
       </div>
     </section>
+
+    <section class="quick-shelf" aria-label="Accès rapides">
+      <a href="#catalogue" data-quick-filter="ALL"><span>✦</span><b>Tout voir</b><small>Le catalogue complet</small></a>
+      <a href="#catalogue" data-quick-filter="TV"><span>▣</span><b>Séries</b><small>Épisodes et saisons</small></a>
+      <a href="#catalogue" data-quick-filter="MOVIE"><span>▰</span><b>Films</b><small>Longs-métrages</small></a>
+      <a href="#decouvrir"><span>◈</span><b>Genres</b><small>Trouve ton univers</small></a>
+    </section>
+
     <section class="section" id="catalogue">
-      <div class="section-heading"><div><p class="eyebrow">À EXPLORER</p><h2>Le catalogue <span>anime</span></h2></div><p class="section-note" id="result-note">Une sélection à découvrir</p></div>
-      <div class="filters" role="group" aria-label="Filtres du catalogue">
-        <button class="filter active" data-filter="ALL">Tout</button><button class="filter" data-filter="TV">Séries</button><button class="filter" data-filter="MOVIE">Films</button><button class="filter" data-filter="OVA">OVA & spéciaux</button>
+      <div class="section-heading"><div><p class="eyebrow">À LA UNE</p><h2>Explorer les <span>animes</span></h2></div><p class="section-note" id="result-note" aria-live="polite">Les tendances du moment</p></div>
+      <div class="catalogue-toolbar">
+        <div class="filters" role="group" aria-label="Filtrer par format">
+          <button class="filter active" data-filter="ALL" type="button">Tout</button><button class="filter" data-filter="TV" type="button">Séries</button><button class="filter" data-filter="MOVIE" type="button">Films</button><button class="filter" data-filter="OVA" type="button">OVA & spéciaux</button>
+        </div>
+        <label class="sort-control">Trier
+          <select id="sort-select" aria-label="Ordre du catalogue"><option value="TRENDING_DESC">Tendances</option><option value="POPULARITY_DESC">Popularité</option><option value="SCORE_DESC">Meilleures notes</option><option value="START_DATE_DESC">Plus récents</option></select>
+        </label>
       </div>
-      <div class="anime-grid" id="anime-grid"><div class="loading-state">Chargement du catalogue<span>•••</span></div></div>
+      <div class="anime-grid" id="anime-grid" aria-live="polite"><div class="loading-state">Chargement du catalogue<span>•••</span></div></div>
       <div class="load-more-wrap"><button class="primary-button load-more" id="load-more" type="button">Afficher plus</button></div>
     </section>
-    <section class="discovery" id="decouvrir">
-      <div><p class="eyebrow">À TOI DE JOUER</p><h2>Ta prochaine aventure<br><span>t'attend.</span></h2><p>Recherche un titre, explore les genres et construis ta liste de découvertes.</p></div>
-      <a class="primary-button" href="#catalogue">Trouver un anime <span>↗</span></a>
+
+    <section class="genre-section" id="decouvrir">
+      <div class="section-heading"><div><p class="eyebrow">SELON TES ENVIES</p><h2>Choisis ton <span>genre</span></h2></div><p class="section-note">Un univers à chaque clic</p></div>
+      <div class="genre-pills">
+        <button type="button" data-genre="Action">Action</button><button type="button" data-genre="Adventure">Aventure</button><button type="button" data-genre="Comedy">Comédie</button><button type="button" data-genre="Drama">Drame</button><button type="button" data-genre="Fantasy">Fantasy</button><button type="button" data-genre="Romance">Romance</button><button type="button" data-genre="Sci-Fi">Science-fiction</button><button type="button" data-genre="Sports">Sport</button><button type="button" data-genre="Mystery">Mystère</button><button type="button" data-genre="Horror">Horreur</button>
+      </div>
+    </section>
+
+    <section class="discovery">
+      <div><p class="eyebrow">GARDE TES PÉPITES</p><h2>Ta collection,<br><span>à ton rythme.</span></h2><p>Ajoute tes titres préférés à ta liste pour les retrouver facilement sur cet appareil.</p></div>
+      <a class="primary-button" href="./favoris.html">Ouvrir ma liste <span>↗</span></a>
     </section>
   </main>
-  <footer><a class="brand footer-brand" href="./index.html"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a><p>Informations de catalogue et visuels fournis par AniList. Les vidéos doivent provenir de diffuseurs autorisés.</p><span>© 2026 ANIME RÉVOLUTION</span></footer>
+  <footer><a class="brand footer-brand" href="./index.html"><span class="brand-mark">AR</span><span>ANIME <b>RÉVOLUTION</b></span></a><p>Les informations de catalogue sont fournies par AniList. Les liens de visionnage renvoient vers des services ou sources autorisés.</p><span>© 2026 ANIME RÉVOLUTION</span></footer>
   <nav class="mobile-nav" aria-label="Navigation mobile">
-    <a class="selected" href="#accueil"><span>⌂</span>Accueil</a><a href="#catalogue"><span>▦</span>Catalogue</a><a href="#decouvrir"><span>✦</span>Découvrir</a><a href="./favoris.html"><span>♥</span>Favoris</a>
+    <a class="selected" href="#accueil"><span>⌂</span>Accueil</a><a href="#catalogue"><span>▦</span>Animes</a><a href="#decouvrir"><span>✦</span>Genres</a><a href="./favoris.html"><span>♥</span>Ma liste</a>
   </nav>
 </body>
 </html>
