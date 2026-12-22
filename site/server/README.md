@@ -1,31 +1,32 @@
 # Serveur vidéo Anime Révolution
 
-L'API FastAPI est intégrée au site dans le dossier `site/` et est conçue
-pour être exécutée comme une fonction Python sur Vercel.
+L'API FastAPI et le site web sont réunis dans `site/` et déployés sur le
+même projet Vercel. Aucun serveur Render séparé n'est nécessaire.
 
-## Déploiement Vercel
+## Fonctionnement sur Vercel
 
-Le projet Vercel doit utiliser le dossier racine `site`. Vercel détecte
-FastAPI grâce à `requirements.txt` et charge `main.py`. Ce point d'entrée
-sert aussi les pages HTML, CSS et JavaScript du site.
+- `site/main.py` charge l'API FastAPI et sert les pages HTML/CSS/JavaScript.
+- `site/requirements.txt` déclare FastAPI pour le runtime Python Vercel.
+- Le projet Vercel utilise `site` comme Root Directory et le preset FastAPI.
+- Le site appelle l'API sur son propre domaine : `/api/...`.
 
-Aucun service Render séparé n'est nécessaire.
+## Variables Vercel
 
-## Variables d'environnement Vercel
+Déjà configurées pour le projet :
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` (clé publique utilisée pour les lectures protégées par RLS)
 
-Dans les paramètres du projet Vercel, ajouter ces variables pour Production
-(et Preview si tu souhaites tester aussi les aperçus) :
-
-- `SUPABASE_URL` : URL du projet Supabase Anime Révolution.
-- `SUPABASE_SERVICE_ROLE_KEY` : clé secrète Supabase, uniquement côté serveur.
+À ajouter manuellement dans les variables d'environnement Vercel :
+- `SUPABASE_SERVICE_ROLE_KEY` : clé secrète Supabase, nécessaire uniquement aux écritures administrateur.
 - `ADMIN_API_KEY` : mot de passe administrateur choisi par toi.
 
-Ne partage jamais ces valeurs dans le code du site ou dans une conversation.
-Après leur ajout, relancer un déploiement.
+Ajoute ces deux variables en type **Sensitive/Secret** pour Production
+(et Preview si tu testes les aperçus), puis redéploie. Ne copie jamais la
+clé service-role dans un fichier du site ni dans un message.
 
 ## Routes
 
-- `GET /` : page d'accueil du site.
+- `GET /` : page d'accueil.
 - `GET /api/health` : état de l'API.
 - `GET /api/anime/{anime_id}/episodes` : liste les épisodes.
 - `POST /api/anime/{anime_id}/episodes` : ajoute un épisode (clé admin requise).
@@ -33,6 +34,6 @@ Après leur ajout, relancer un déploiement.
 - `POST /api/videos/{catalog_id}` : ajoute une vidéo (clé admin requise).
 - `DELETE /api/videos/{catalog_id}/{video_id}` : supprime une vidéo (clé admin requise).
 
-Les liens vidéo doivent être en HTTPS et correspondre à des contenus que tu es
+Les URL vidéo doivent être en HTTPS et correspondre à des contenus que tu es
 autorisé à diffuser. L'API ne télécharge, ne copie et ne contourne aucune source
 vidéo tierce.
