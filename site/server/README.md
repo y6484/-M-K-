@@ -14,15 +14,16 @@ même projet Vercel. Aucun serveur Render séparé n'est nécessaire.
 
 Déjà configurées pour le projet :
 - `SUPABASE_URL`
-- `SUPABASE_ANON_KEY` (clé publique utilisée pour les lectures protégées par RLS)
+- `SUPABASE_PUBLISHABLE_KEY` (clé publique utilisée pour les lectures protégées par RLS)
 
 À ajouter manuellement dans les variables d'environnement Vercel :
-- `SUPABASE_SERVICE_ROLE_KEY` : clé secrète Supabase, nécessaire uniquement aux écritures administrateur.
+- `SUPABASE_SECRET_KEY` : clé secrète Supabase, nécessaire uniquement aux écritures administrateur.
+  L'ancienne `SUPABASE_SERVICE_ROLE_KEY` est également acceptée.
 - `ADMIN_API_KEY` : mot de passe administrateur choisi par toi.
 
-Ajoute ces deux variables en type **Sensitive/Secret** pour Production
-(et Preview si tu testes les aperçus), puis redéploie. Ne copie jamais la
-clé service-role dans un fichier du site ni dans un message.
+Ajoute les clés secrètes en type **Sensitive/Secret** pour Production
+(et Preview si tu testes aussi les aperçus), puis redéploie. Ne copie jamais
+une clé secrète dans un fichier du site ni dans un message.
 
 ## Routes
 
