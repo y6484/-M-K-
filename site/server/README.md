@@ -49,3 +49,32 @@ sont automatiquement regroupées par saison sur la fiche anime.
 Ajoute uniquement des URL HTTPS de vidéos que tu as le droit de diffuser.
 L'API ne fournit pas elle-même un catalogue d'épisodes vidéo : elle conserve
 les liens ajoutés par l'administrateur et le lecteur les lit dans le navigateur.
+
+
+## Importer plusieurs épisodes
+
+La page `/admin.html` propose aussi un import groupé (maximum 100 entrées par lot).
+Après connexion avec la clé administrateur et saisie de l'identifiant AniList,
+colle un tableau JSON de ce type :
+
+```json
+[
+  {
+    "title": "Titre de l’épisode 1",
+    "episode_number": "S1E01",
+    "video_url": "https://exemple.org/video-autorisee.mp4",
+    "video_type": "mp4"
+  },
+  {
+    "title": "Titre de l’épisode 2",
+    "episode_number": "S1E02",
+    "video_url": "https://exemple.org/playlist-autorisee.m3u8",
+    "video_type": "hls"
+  }
+]
+```
+
+Chaque entrée est envoyée à l'API existante séparément. Le résumé final indique
+combien ont été ajoutées et combien ont échoué. L'import groupé ne recherche
+pas et ne télécharge pas de vidéos : il enregistre uniquement les URL fournies
+par l'administrateur, qui doit disposer des droits de diffusion nécessaires.
