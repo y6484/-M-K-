@@ -185,3 +185,63 @@ def delete_catalog_video(
         "episodes?id=eq." + str(video_id) + "&anime_id=eq." + quote(catalog_id, safe=""),
     )
     return {"deleted": True, "result": rows}
+
+# Public catalogue search (AniList metadata only; no third-party video scraping).
+@app.get("/api/search")
+def search_anime(q: str):
+    term = q.strip()
+    if len(term) < 2:
+        raise HTTPException(status_code=400, detail="Search term must contain at least 2 characters.")
+    query = """
+    query ($search: String) {
+      Page(page: 1, perPage: 20) {
+        media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) {
+          id
+          title { romaji english native }
+          coverImage { large }
+          episodes
+          format
+          status
+        }
+      }
+    }
+    """
+    payload = json.dumps({
+        "query": query,
+        "variables": {"search": term},
+    }).encode("utf-8")
+    request = Request(
+        "https://graphql.anilist.co",
+        data=payload,
+        method="POST",
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError, TimeoutError):
+        raise HTTPException(status_code=502, detail="Anime catalogue is temporarily unavailable.")
+    if result.get("errors"):
+        raise HTTPException(status_code=502, detail="Anime catalogue search failed.")
+    return {"items": result.get("data", {}).get("Page", {}).get("media", [])}
+
+
+# Episode records are supplied by the site's admin using licensed HTTPS sources.
+@app.get("/api/episodes/{anime_id}")
+def get_episodes(anime_id: str):
+    return list_videos(anime_id)
+
+
+# Resolve only a video URL already stored in this site's authorised episode library.
+@app.get("/api/stream")
+def get_stream(catalog_id: str, episode_id: int):
+    validate_catalog_id(catalog_id)
+    rows = supabase_request(
+        "GET",
+        "episodes?select=id,video_url,video_type&anime_id=eq."
+        + quote(catalog_id, safe="")
+        + "&id=eq." + str(episode_id) + "&limit=1",
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Episode not found in the authorised video library.")
+    return {"stream_url": rows[0]["video_url"], "video_type": rows[0].get("video_type", "auto")}
