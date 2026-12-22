@@ -1,1 +1,1 @@
-// URL publique du backend vidéo Anime Révolution.\nwindow.ANIME_REVOLUTION_API_BASE = "https://anime-revolution-api.vercel.app";\n
+// Le site et l'API FastAPI sont servis sur le même domaine Vercel.\nwindow.ANIME_REVOLUTION_API_BASE = window.location.origin;\n
