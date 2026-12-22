@@ -31,6 +31,14 @@
 </form>
 </section>
 <section class="admin-panel"><h2>Vidéos de cet identifiant</h2><div id="video-list" class="admin-small">Connecte-toi puis charge un identifiant.</div></section>
+<section class="admin-panel">
+<h2>Import groupé d’épisodes</h2>
+<p class="admin-small">Colle un tableau JSON contenant uniquement des liens vidéo HTTPS que tu es autorisé à diffuser. L’import utilise la même API que l’ajout individuel.</p>
+<label for="bulk-json">Liste des épisodes (JSON)</label>
+<textarea id="bulk-json" rows="9" spellcheck="false" style="width:100%;padding:13px;border-radius:10px;border:1px solid #59436d;background:#0d0a13;color:white;font:13px/1.5 monospace" placeholder='[{"title":"Épisode 1","episode_number":"S1E01","video_url":"https://exemple.com/video.mp4","video_type":"mp4"}]'></textarea>
+<button id="bulk-import" type="button">Importer les épisodes</button>
+<p id="bulk-status" class="admin-status" role="status"></p>
+</section>
 </main>
 <script src="config.js"></script>
 <script>
@@ -59,6 +67,29 @@
   const id=$('#catalog-id').value.trim();
   const payload={title:$('#video-title').value.trim(),episode_number:$('#episode-number').value.trim()||null,video_url:$('#video-url').value.trim(),video_type:$('#video-type').value};
   try{const r=await fetch(base+'/api/videos/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':adminKey},body:JSON.stringify(payload)});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||'Ajout impossible.');}$('#video-form').reset();await load();status('Vidéo ajoutée.');}catch(err){status(err.message);}
+ });
+ $('#bulk-import').addEventListener('click',async()=>{
+  const id=$('#catalog-id').value.trim();
+  const output=$('#bulk-status');
+  if(!adminKey){output.textContent='Entre d’abord la clé administrateur.';return;}
+  if(!id){output.textContent='Entre d’abord l’identifiant AniList.';return;}
+  let entries;
+  try{entries=JSON.parse($('#bulk-json').value);}catch{output.textContent='JSON invalide. Vérifie les guillemets et les virgules.';return;}
+  if(!Array.isArray(entries)||!entries.length){output.textContent='Le JSON doit être une liste non vide.';return;}
+  if(entries.length>100){output.textContent='Limite : 100 épisodes par import.';return;}
+  let added=0;let failed=0;
+  for(let i=0;i<entries.length;i++){
+   const item=entries[i]||{};
+   if(!item.title||!item.video_url||!/^https:\/\//i.test(String(item.video_url))){failed++;continue;}
+   const payload={title:String(item.title).slice(0,160),episode_number:item.episode_number?String(item.episode_number).slice(0,40):null,video_url:String(item.video_url),video_type:['auto','mp4','hls','youtube'].includes(item.video_type)?item.video_type:'auto'};
+   try{
+    const response=await fetch(base+'/api/videos/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':adminKey},body:JSON.stringify(payload)});
+    if(response.ok)added++;else failed++;
+   }catch{failed++;}
+   output.textContent='Import en cours : '+(i+1)+' / '+entries.length+'…';
+  }
+  await load();
+  output.textContent='Import terminé : '+added+' ajouté(s), '+failed+' ignoré(s) ou en échec.';
  });
 })();
 </script>
