@@ -38,3 +38,14 @@ une clé secrète dans un fichier du site ni dans un message.
 Les URL vidéo doivent être en HTTPS et correspondre à des contenus que tu es
 autorisé à diffuser. L'API ne télécharge, ne copie et ne contourne aucune source
 vidéo tierce.
+
+
+## Ajouter des épisodes par saison
+
+Dans `/admin.html`, utilise l'identifiant AniList de l'anime.
+Le champ « Saison / épisode » accepte notamment `S1E01`, `S1E02`,
+`S2E01` ou un simple numéro comme `1`. Les entrées au format SxEy
+sont automatiquement regroupées par saison sur la fiche anime.
+Ajoute uniquement des URL HTTPS de vidéos que tu as le droit de diffuser.
+L'API ne fournit pas elle-même un catalogue d'épisodes vidéo : elle conserve
+les liens ajoutés par l'administrateur et le lecteur les lit dans le navigateur.
