@@ -120,3 +120,10 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 .anime-card-link:focus-visible,.save-anime:focus-visible,.filter:focus-visible,.genre-pills button:focus-visible{outline:2px solid #d1aaff;outline-offset:3px}
 @media(max-width:760px){.quick-shelf{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:35px}.catalogue-toolbar{align-items:flex-start}.sort-control{margin-bottom:15px}}
 @media(max-width:560px){.anime-hero{padding-top:32px}.quick-shelf{gap:9px}.quick-shelf a{padding:12px;grid-template-columns:35px 1fr;column-gap:9px}.quick-shelf a>span{width:35px;height:35px}.quick-shelf b{font-size:12px}.quick-shelf small{font-size:9px}.catalogue-toolbar{display:block}.catalogue-toolbar .filters{margin:20px 0 10px}.sort-control{justify-content:flex-end}.genre-section{padding-bottom:45px}.genre-pills{gap:7px}.genre-pills button{padding:9px 12px;font-size:10px}}
+
+.anime-home .poster-wrap{isolation:isolate}
+.anime-home .poster-wrap img{transition:transform .35s ease}
+.anime-home .anime-card:hover .poster-wrap img{transform:scale(1.045)}
+.poster-score{position:absolute;right:8px;top:9px;padding:5px 7px;border-radius:6px;background:#090711e8;color:#f4c77b;font-size:10px;font-weight:800;backdrop-filter:blur(8px)}
+.anime-home .card-info{min-height:72px}
+.anime-home .card-meta span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
