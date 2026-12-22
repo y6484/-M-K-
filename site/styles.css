@@ -127,3 +127,17 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 .poster-score{position:absolute;right:8px;top:9px;padding:5px 7px;border-radius:6px;background:#090711e8;color:#f4c77b;font-size:10px;font-weight:800;backdrop-filter:blur(8px)}
 .anime-home .card-info{min-height:72px}
 .anime-home .card-meta span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* Bibliothèque d'épisodes avec saisons */
+.episode-list{display:grid;grid-template-columns:1fr;gap:18px}
+.episode-season h4{margin:0 0 10px;color:#d9c4ff;font:700 13px "Space Grotesk"}
+.episode-season-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
+.episode-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:92px}
+.episode-item strong{font-size:12px;line-height:1.45;color:#fff}
+.episode-item small{color:#c7a6ff;font-size:10px}
+.episode-number{font-size:10px;font-weight:800;letter-spacing:.5px;color:#ff9bd3}
+.episode-item.is-playing{border-color:#d58cff;background:linear-gradient(120deg,#9b63ff38,#ff63ba20);box-shadow:0 0 0 1px #c58cff30}
+.episode-empty{padding:18px;border:1px dashed #9b63ff55;border-radius:12px;background:#9b63ff0b;color:#eee}
+.episode-empty strong{font:600 13px "Space Grotesk"}
+.episode-empty p{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
