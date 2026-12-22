@@ -23,6 +23,7 @@ query ($id: Int) {
     studios(isMain: true) { nodes { name siteUrl } }
     siteUrl
     externalLinks { site url type isDisabled }
+    relations { edges { relationType node { id type format status episodes seasonYear title { romaji english } coverImage { medium } } } }
   }
 }`;
 function safe(value) {
@@ -197,6 +198,16 @@ function render(anime) {
   const streamingLinks = (anime.externalLinks || [])
     .filter(link => link.type === "STREAMING" && !link.isDisabled && /^https:\/\//i.test(link.url || ""))
     .filter((link, index, list) => list.findIndex(item => item.url === link.url) === index);
+  const relatedSeasons = (anime.relations?.edges || []).filter(edge => edge.node?.type === 'ANIME' && ['PREQUEL', 'SEQUEL', 'SIDE_STORY', 'PARENT', 'SOURCE'].includes(edge.relationType)).filter((edge, index, all) => all.findIndex(item => item.node.id === edge.node.id) === index);
+  const seasonOrder = { PREQUEL: 0, PARENT: 1, SOURCE: 2, SEQUEL: 3, SIDE_STORY: 4 };
+  relatedSeasons.sort((a, b) => (seasonOrder[a.relationType] ?? 9) - (seasonOrder[b.relationType] ?? 9));
+  const seasonSection = relatedSeasons.length ? relatedSeasons.map(edge => {
+    const item = edge.node;
+    const relatedTitle = item.title?.english || item.title?.romaji || 'Autre saison';
+    const relationLabel = edge.relationType === 'PREQUEL' ? 'Précédent' : edge.relationType === 'SEQUEL' ? 'Suite' : 'Lié';
+    const meta = [item.seasonYear, item.episodes ? item.episodes + ' épisodes' : '', statusName(item.status)].filter(Boolean).join(' · ');
+    return '<a class="season-card" href="./anime.html?id=' + encodeURIComponent(item.id) + '"><img src="' + safe(item.coverImage?.medium || '') + '" alt=""><span class="season-card-copy"><small>' + relationLabel + '</small><strong>' + safe(relatedTitle) + '</strong><em>' + safe(meta) + '</em></span><b>Ouvrir ↗</b></a>';
+  }).join('') : '<p class="streaming-empty">Aucune autre saison ou suite n’est référencée pour cette fiche.</p>';
   const streamingSection = streamingLinks.length
     ? streamingLinks.map(link => `<a class="streaming-provider" href="${safe(link.url)}" target="_blank" rel="noopener noreferrer"><span>${safe(link.site || "Plateforme officielle")}</span><span>Ouvrir ↗</span></a>`).join("")
     : '<p class="streaming-empty">Aucune plateforme de visionnage officielle n’est référencée pour cet anime dans notre catalogue.</p>';
@@ -213,14 +224,18 @@ function render(anime) {
         <a class="text-button detail-external" href="${safe(anime.siteUrl)}" target="_blank" rel="noopener noreferrer">Voir la fiche sur AniList ↗</a>
       </div>
     </section>
+    <section class="related-seasons">
+      <div><p class="eyebrow">ORDRE DE LA SÉRIE</p><h2>Saisons et <span>suite</span></h2><p class="watch-note">Retrouve les saisons et suites reliées à cette fiche.</p></div>
+      <div class="season-list"><div class="season-card current-season"><span class="season-card-copy"><small>Fiche actuelle</small><strong>${safe(title)}</strong><em>${safe(formatName(anime.format))} · ${safe(statusName(anime.status))}${anime.episodes ? " · " + anime.episodes + " épisodes" : ""}</em></span><b>Actuelle</b></div>${seasonSection}</div>
+    </section>
     <section class="player-section" aria-label="Lecteur vidéo">
-      <div class="player-heading"><div><p class="eyebrow">LECTEUR INTÉGRÉ</p><h2>Regarder <span>l’épisode</span></h2><p class="watch-note">Ajoute une adresse directe MP4 ou HLS provenant d’une source que tu es autorisé à utiliser.</p></div></div>
-      <video id="anime-player" class="anime-player" controls playsinline preload="metadata"></video>
+      <div class="player-heading"><div><p class="eyebrow">LECTEUR INTÉGRÉ</p><h2>Regarder <span>l’épisode</span></h2><p class="watch-note">Choisis un épisode disponible ou utilise une adresse vidéo autorisée.</p></div></div>
+      <video id="anime-player" class="anime-player" controls playsinline preload="metadata" hidden></video>
       <div class="episode-library"><h3>Épisodes disponibles</h3><div id="episode-list" class="episode-list"><p class="streaming-empty">Chargement de la bibliothèque…</p></div></div>
       <form id="player-source-form" class="player-source-form">
         <label for="player-source">Lien vidéo autorisé (MP4 / M3U8 / YouTube)</label>
         <div class="player-source-row"><input id="player-source" type="url" inputmode="url" placeholder="Lien MP4, M3U8 ou vidéo YouTube autorisée" autocomplete="off" required><button type="submit" class="primary-button">Lire ▶</button></div>
-        <p id="player-status" class="player-status" role="status">Aucune vidéo n’est chargée. Les liens de plateformes officielles restent disponibles plus bas.</p>
+        <p id="player-status" class="player-status" role="status">Aucun épisode vidéo n’est encore associé à cette fiche. La lecture nécessite une source autorisée.</p>
       </form>
     </section>
     <section class="watch-section">
