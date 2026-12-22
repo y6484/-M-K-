@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, HttpUrl
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
 ALLOWED_ORIGINS = [
     x.strip()
@@ -40,16 +41,16 @@ class VideoInput(BaseModel):
 
 
 def require_config():
-    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+    if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise HTTPException(
             status_code=503,
-            detail="Video database is not configured on the server.",
+            detail="Video database read access is not configured on the server.",
         )
 
 
 def require_admin(provided_key: Optional[str]):
-    if not ADMIN_API_KEY:
-        raise HTTPException(status_code=503, detail="ADMIN_API_KEY is not configured.")
+    if not ADMIN_API_KEY or not SUPABASE_SERVICE_ROLE_KEY:
+        raise HTTPException(status_code=503, detail="Admin database secrets are not configured.")
     if provided_key != ADMIN_API_KEY:
         raise HTTPException(status_code=401, detail="Invalid admin key.")
 
@@ -57,14 +58,17 @@ def require_admin(provided_key: Optional[str]):
 def supabase_request(method: str, path: str, payload=None):
     require_config()
     url = SUPABASE_URL + "/rest/v1/" + path
+    api_key = SUPABASE_ANON_KEY if method == "GET" else SUPABASE_SERVICE_ROLE_KEY
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Database write access is not configured.")
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     request = Request(
         url,
         data=body,
         method=method,
         headers={
-            "apikey": SUPABASE_SERVICE_ROLE_KEY,
-            "Authorization": "Bearer " + SUPABASE_SERVICE_ROLE_KEY,
+            "apikey": api_key,
+            "Authorization": "Bearer " + api_key,
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Prefer": "return=representation",
@@ -121,7 +125,7 @@ def create_video(catalog_id: str, video: VideoInput, key: Optional[str]):
     )
 
 
-@app.get("/")
+@app.get("/api/health")
 def health():
     return {"service": "Anime Révolution Video API", "status": "ok"}
 
