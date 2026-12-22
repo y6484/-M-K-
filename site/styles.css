@@ -141,3 +141,20 @@ main{max-width:1220px;margin:auto;padding:0 28px}.hero{min-height:510px;display:
 .episode-empty{padding:18px;border:1px dashed #9b63ff55;border-radius:12px;background:#9b63ff0b;color:#eee}
 .episode-empty strong{font:600 13px "Space Grotesk"}
 .episode-empty p{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
+
+
+/* Saisons et suites reliées depuis AniList */
+.related-seasons{display:grid;grid-template-columns:1fr;gap:14px;margin:26px 0;padding:22px;border:1px solid #9b63ff44;border-radius:16px;background:linear-gradient(145deg,#171124,#0d0a17)}
+.related-seasons h2{font:700 25px "Space Grotesk";margin:8px 0}
+.related-seasons h2 span{color:#c39bff}
+.season-list{display:grid;gap:9px}
+.season-card{display:flex;align-items:center;gap:13px;min-width:0;padding:10px 12px;border:1px solid #b68bff35;border-radius:12px;background:#9b63ff0d;color:#f7efff;text-decoration:none}
+.season-card img{width:48px;height:64px;object-fit:cover;border-radius:7px;background:#211934}
+.season-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.season-card-copy small{color:#d5a9ff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.season-card-copy strong{font:600 13px "Space Grotesk";overflow-wrap:anywhere}
+.season-card-copy em{color:#aaa0b9;font-size:10px;font-style:normal}
+.season-card>b{color:#c9a8ff;font-size:10px;white-space:nowrap}
+.current-season{border-color:#c58cff88;background:#9b63ff20}
+.anime-player[hidden]{display:none}
+@media(max-width:560px){.related-seasons{padding:17px 13px}.season-card{gap:9px;padding:9px}.season-card img{width:42px;height:56px}.season-card-copy strong{font-size:11px}}
