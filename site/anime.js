@@ -166,12 +166,27 @@ async function loadEpisodeLibrary() {
         const action = document.createElement('small');
         action.textContent = 'Lire l’épisode  ▶';
         button.append(number, title, action);
-        button.addEventListener('click', () => {
+        button.addEventListener('click', async () => {
           document.querySelectorAll('.episode-item.is-playing').forEach(item => item.classList.remove('is-playing'));
           button.classList.add('is-playing');
-          loadAuthorizedVideo(episode.video_url);
           const status = document.querySelector('#player-status');
-          if (status) status.textContent = 'Épisode sélectionné : ' + (episode.title || order.label) + '. Appuie sur Lecture si nécessaire.';
+          const base = String(window.ANIME_REVOLUTION_API_BASE || location.origin).replace(/\\/$/, '');
+          if (status) status.textContent = 'Préparation du flux vidéo…';
+          button.disabled = true;
+          try {
+            const response = await fetch(base + '/api/stream?catalog_id=' + encodeURIComponent(id) + '&episode_id=' + encodeURIComponent(episode.id), {
+              headers: { 'Accept': 'application/json' }
+            });
+            if (!response.ok) throw new Error('Flux indisponible (' + response.status + ')');
+            const stream = await response.json();
+            if (!stream.stream_url) throw new Error('Aucune adresse vidéo associée à cet épisode.');
+            loadAuthorizedVideo(stream.stream_url);
+            if (status) status.textContent = 'Épisode sélectionné : ' + (episode.title || order.label) + '. Appuie sur Lecture si nécessaire.';
+          } catch (error) {
+            if (status) status.textContent = 'Impossible de préparer cet épisode : ' + error.message;
+          } finally {
+            button.disabled = false;
+          }
           const player = document.querySelector('#anime-player');
           const frame = document.querySelector('#anime-youtube-frame');
           (frame || player)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
