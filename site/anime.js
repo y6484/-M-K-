@@ -99,18 +99,18 @@ function loadAuthorizedVideo(rawUrl) {
 }
 function parseEpisodeOrder(value) {
   const raw = String(value || "").trim();
-  let match = raw.match(/^s(\\d+)\\s*[-._ ]?\\s*e(\\d+)/i)
-    || raw.match(/saison\\s*(\\d+).*?(?:ep(?:isode)?\\s*)?(\\d+)/i)
-    || raw.match(/season\\s*(\\d+).*?(?:ep(?:isode)?\\s*)?(\\d+)/i)
-    || raw.match(/^(\\d+)\\s*x\\s*(\\d+)$/i);
+  let match = raw.match(/^s(\d+)\s*[-._ ]?\s*e(\d+)/i)
+    || raw.match(/saison\s*(\d+).*?(?:ep(?:isode)?\s*)?(\d+)/i)
+    || raw.match(/season\s*(\d+).*?(?:ep(?:isode)?\s*)?(\d+)/i)
+    || raw.match(/^(\d+)\s*x\s*(\d+)$/i);
   if (match) return { season: Number(match[1]), episode: Number(match[2]), label: `S${match[1]} · Épisode ${match[2]}` };
-  match = raw.match(/^(?:ep(?:isode)?\\s*)?(\\d+)$/i);
+  match = raw.match(/^(?:ep(?:isode)?\s*)?(\d+)$/i);
   if (match) return { season: null, episode: Number(match[1]), label: `Épisode ${match[1]}` };
   return { season: null, episode: Number.MAX_SAFE_INTEGER, label: raw || "Épisode" };
 }
 async function loadEpisodeLibrary() {
   const list = document.querySelector('#episode-list');
-  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\\/$/, '');
+  const base = String(window.ANIME_REVOLUTION_API_BASE || '').replace(/\/$/, '');
   if (!list) return;
   if (!base) {
     list.innerHTML = '<p class="streaming-empty">La bibliothèque vidéo n’est pas encore configurée sur le serveur.</p>';
@@ -136,8 +136,8 @@ async function loadEpisodeLibrary() {
       groups.get(groupName).push({ episode, order });
     });
     const sortedGroups = [...groups.entries()].sort((a, b) => {
-      const an = Number((a[0].match(/\\d+/) || [])[0] || 0);
-      const bn = Number((b[0].match(/\\d+/) || [])[0] || 0);
+      const an = Number((a[0].match(/\d+/) || [])[0] || 0);
+      const bn = Number((b[0].match(/\d+/) || [])[0] || 0);
       if (a[0] === 'Épisodes') return -1;
       if (b[0] === 'Épisodes') return 1;
       return an - bn;
