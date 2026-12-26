@@ -100,37 +100,23 @@ async function loadAnime(search = lastQuery, reset = true) {
     search: search || null,
     format: activeFormat === "ALL" ? null : activeFormat,
     genre: activeGenre || null,
-    sort: [activeSort],
+    sort: [search ? "SEARCH_MATCH" : activeSort],
     page
   };
   try {
-    let items = [];
-    if (search) {
-      const base = String(window.ANIME_REVOLUTION_API_BASE || location.origin).replace(/\\/$/, "");
-      const response = await fetch(base + "/api/search?q=" + encodeURIComponent(search), {
-        headers: {"Accept":"application/json"}
-      });
-      if (!response.ok) throw new Error("Recherche indisponible (" + response.status + ")");
-      const payload = await response.json();
-      if (token !== requestToken) return;
-      items = Array.isArray(payload.items) ? payload.items : [];
-      // The API search route currently returns its first matching page.
-      hasMore = false;
-    } else {
-      const response = await fetch(API, {
-        method: "POST",
-        headers: {"Content-Type":"application/json","Accept":"application/json"},
-        body: JSON.stringify({query, variables})
-      });
-      if (!response.ok) throw new Error("Catalogue indisponible (" + response.status + ")");
-      const payload = await response.json();
-      if (token !== requestToken) return;
-      if (payload.errors?.length) throw new Error("Le catalogue n'a pas répondu.");
-      const result = payload.data?.Page;
-      items = result?.media || [];
-      hasMore = Boolean(result?.pageInfo?.hasNextPage);
-      page += 1;
-    }
+    const response = await fetch(API, {
+      method: "POST",
+      headers: {"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify({query, variables})
+    });
+    if (!response.ok) throw new Error("Catalogue indisponible (" + response.status + ")");
+    const payload = await response.json();
+    if (token !== requestToken) return;
+    if (payload.errors?.length) throw new Error("Le catalogue n'a pas répondu.");
+    const result = payload.data?.Page;
+    const items = result?.media || [];
+    hasMore = Boolean(result?.pageInfo?.hasNextPage);
+    page += 1;
     render(items, !reset);
   } catch (error) {
     if (token !== requestToken) return;
